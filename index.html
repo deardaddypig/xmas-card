@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✨ 專屬動態聖誕卡產生器 | 傳遞冬日溫暖祝福</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入繁體中文優雅字型 Noto Serif TC 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --theme-bg-from: #450a0a;
+            --theme-bg-via: #7f1d1d;
+            --theme-bg-to: #1f0505;
+            --theme-accent: #fbbf24;
+            --theme-card-bg: #fffbeb;
+            --theme-card-border: #d97706;
+            --theme-envelope-main: #991b1b;
+            --theme-envelope-flap: #b91c1c;
+            --theme-envelope-pocket: #7f1d1d;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 20%, var(--theme-bg-via), var(--theme-bg-from) 60%, var(--theme-bg-to) 100%);
+            transition: background 0.8s ease;
+            color: #fff;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', 'Playfair Display', serif;
+        }
+
+        /* 玻璃擬態面板 */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        }
+
+        /* 閃爍金色文字 */
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #fde047 75%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shineText 4s linear infinite;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
+        }
+
+        /* 3D 信封與卡片容器 */
+        .envelope-stage {
+            perspective: 1400px;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            margin: 0 auto;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-wrapper {
+                width: 380px;
+                height: 260px;
+            }
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-6px) rotateX(4deg);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: var(--theme-envelope-main);
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 25px rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* 信封內預覽小卡片 */
+        .envelope-inner-card {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 14px;
+            bottom: 14px;
+            background: var(--theme-card-bg);
+            border-radius: 8px;
+            border: 2px solid var(--theme-card-border);
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 信封前口袋折角 */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            border-radius: 12px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-pocket::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 50%), var(--theme-envelope-pocket);
+            clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 12px;
+        }
+
+        .envelope-pocket::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.14);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+        }
+
+        /* 信封上蓋 (3D 翻開) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 62%;
+            background: linear-gradient(180deg, var(--theme-envelope-flap), var(--theme-envelope-main));
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.3s;
+            z-index: 4;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35));
+        }
+
+        /* 火漆印章按鈕 */
+        .wax-seal {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #fde047, #d97706 60%, #92400e 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 2px 5px rgba(255,255,255,0.7), inset 0 -3px 6px rgba(120, 53, 15, 0.85), 0 0 0 4px rgba(251, 191, 36, 0.28);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, opacity 0.35s ease, box-shadow 0.3s ease;
+            animation: pulseSeal 2.2s infinite;
+        }
+
+        .wax-seal:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        @keyframes pulseSeal {
+            0%, 100% { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(251, 191, 36, 0.65); }
+            50% { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), 0 0 0 14px rgba(251, 191, 36, 0); }
+        }
+
+        /* 拆信封啟動狀態 */
+        .envelope-wrapper.is-opening .wax-seal {
+            transform: translate(-50%, -50%) scale(1.35);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper.is-opening .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.is-opening .envelope-inner-card {
+            transform: translateY(-130px) scale(1.04);
+        }
+
+        /* 展開後的主聖誕卡 */
+        .greeting-card-modal {
+            animation: cardReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes cardReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(0.88) rotateX(10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(0deg);
+            }
+        }
+
+        /* 聖誕樹與禮物盒點擊搖晃動畫 */
+        @keyframes treeJiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-7deg) scale(1.08); }
+            40% { transform: rotate(7deg) scale(1.1); }
+            60% { transform: rotate(-5deg) scale(1.06); }
+            80% { transform: rotate(4deg) scale(1.03); }
+        }
+
+        .animate-jiggle {
+            animation: treeJiggle 0.6s ease;
+        }
+
+        /* 飄浮裝飾動畫 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .float-slow {
+            animation: floatSlow 3.6s ease-in-out infinite;
+        }
+
+        /* 頂部串燈閃爍 */
+        .fairy-light {
+            width: 10px;
+            height: 14px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            display: inline-block;
+            animation: twinkle 1.8s infinite alternate;
+        }
+        .fairy-light:nth-child(odd) { animation-duration: 1.3s; }
+        .fairy-light:nth-child(3n) { animation-delay: 0.5s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.9); filter: brightness(0.85); }
+            100% { opacity: 1; transform: scale(1.12); filter: brightness(1.35) drop-shadow(0 0 8px currentColor); }
+        }
+
+        /* 彩蛋飄落表情符號 */
+        .easter-pop {
+            position: fixed;
+            pointer-events: none;
+            z-index: 80;
+            font-size: 1.65rem;
+            animation: popFly 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes popFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot)); }
+        }
+
+        /* 網頁背景極光舞動與聖誕老人雪橇飛行特效 */
+        @keyframes auroraFlow {
+            0%, 100% { transform: translateX(-4%) translateY(0) scaleY(1); opacity: var(--aurora-opacity, 0.45); }
+            50% { transform: translateX(4%) translateY(-10px) scaleY(1.14); opacity: calc(var(--aurora-opacity, 0.45) * 1.25); }
+        }
+        .aurora-wave {
+            animation: auroraFlow 10s ease-in-out infinite;
+        }
+
+        @keyframes sleighGlide {
+            0% { transform: translateX(-22vw) translateY(12px) rotate(-3deg); opacity: 0; }
+            10% { opacity: 0.85; }
+            50% { transform: translateX(45vw) translateY(-14px) rotate(2deg); opacity: 0.9; }
+            90% { opacity: 0.85; }
+            100% { transform: translateX(115vw) translateY(6px) rotate(-2deg); opacity: 0; }
+        }
+        .sleigh-sky-anim {
+            animation: sleighGlide 28s linear infinite;
+        }
+
+        /* 卡片紙張精緻雪花暗紋 */
+        .card-snow-pattern {
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(217, 119, 6, 0.08) 2px, transparent 2.5px),
+                radial-gradient(circle at 82% 30%, rgba(217, 119, 6, 0.07) 2.5px, transparent 3px),
+                radial-gradient(circle at 25% 78%, rgba(217, 119, 6, 0.08) 2px, transparent 2.5px),
+                radial-gradient(circle at 76% 82%, rgba(217, 119, 6, 0.07) 2px, transparent 2.5px);
+            background-size: 120px 120px;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 9999px; }
+    </style>
+</head>
+<body class="relative selection:bg-amber-400 selection:text-red-950">
+
+    <!-- 全螢幕豐富聖誕背景景觀層（極光、明月、聖誕老人雪橇、松林雪鎮剪影、角落槲寄生花環） -->
+    <div id="scenicBgLayer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- 夢幻極光絲帶光暈 -->
+        <div id="bgAuroraLayer" class="aurora-wave absolute -top-16 left-[-10%] right-[-10%] h-72 sm:h-96 rounded-full blur-3xl transition-opacity duration-1000"
+             style="background: linear-gradient(115deg, rgba(52,211,153,0.35), rgba(56,189,248,0.32), rgba(167,139,250,0.3), rgba(251,191,36,0.2)); --aurora-opacity: 0.4;"></div>
+
+        <!-- 右上角冬日明月與星群 -->
+        <div class="absolute top-14 right-6 sm:right-14 opacity-80">
+            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-100 via-yellow-200 to-amber-300 shadow-[0_0_45px_rgba(253,224,71,0.55)]">
+                <div class="absolute top-3 left-4 w-3 h-3 rounded-full bg-amber-400/20"></div>
+                <div class="absolute bottom-4 right-5 w-4 h-4 rounded-full bg-amber-400/15"></div>
+            </div>
+        </div>
+
+        <!-- 飛越夜空的聖誕老人與馴鹿雪橇剪影 -->
+        <div class="sleigh-sky-anim absolute top-20 sm:top-24 left-0 pointer-events-none">
+            <svg width="150" height="48" viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_8px_rgba(253,224,71,0.6)] opacity-85">
+                <!-- 星塵尾跡 -->
+                <path d="M2 38 Q25 44 48 36" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
+                <!-- 雪橇與聖誕老人 -->
+                <path d="M45 36 C52 36 56 42 66 42 L86 42 C92 42 95 38 97 34 L88 34 L86 24 C83 20 75 21 73 26 L64 26 L58 19 L50 22 L53 31 Z" fill="#fef08a"/>
+                <path d="M42 45 L94 45 C98 45 101 41 100 38" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- 韁繩 -->
+                <path d="M95 33 Q115 36 132 29 M95 33 Q138 35 158 27" stroke="#fde047" stroke-width="1" opacity="0.7"/>
+                <!-- 馴鹿 1 -->
+                <ellipse cx="128" cy="31" rx="9" ry="4.5" fill="#fef08a"/>
+                <path d="M134 28 L138 20 M137 21 L141 17 M137 21 L134 16 M122 34 L119 42 M133 34 L136 42" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+                <!-- 領頭紅鼻馴鹿魯道夫 -->
+                <ellipse cx="158" cy="27" rx="9.5" ry="4.5" fill="#fef08a"/>
+                <path d="M164 24 L168 16 M167 17 L172 13 M167 17 L164 12 M152 30 L149 38 M163 30 L167 38" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="171" cy="20" r="2.5" fill="#ef4444"/>
+            </svg>
+        </div>
+
+        <!-- 左右上角松針與紅果聖誕花環裝飾 -->
+        <svg class="hidden sm:block absolute top-8 left-0 w-44 h-44 opacity-55" viewBox="0 0 160 160" fill="none">
+            <path d="M0 0 Q60 15 95 55 Q45 50 15 95 Z" fill="#064e3b" opacity="0.7"/>
+            <path d="M0 12 Q50 28 75 72" stroke="#10b981" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+            <circle cx="36" cy="38" r="6" fill="#ef4444"/>
+            <circle cx="46" cy="32" r="5" fill="#dc2626"/>
+            <circle cx="30" cy="48" r="5" fill="#b91c1c"/>
+            <line x1="68" y1="20" x2="68" y2="68" stroke="#fbbf24" stroke-width="1.5"/>
+            <circle cx="68" cy="76" r="9" fill="#f59e0b"/>
+        </svg>
+
+        <!-- 底部全景聖誕雪鎮、教堂、暖光木屋與松樹林剪影 -->
+        <svg class="absolute bottom-0 left-0 w-full h-36 sm:h-48 md:h-56" viewBox="0 0 1440 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 遠景雪山 -->
+            <path d="M0 175 Q240 95 520 160 T1040 145 T1440 165 L1440 240 L0 240 Z" fill="rgba(255,255,255,0.08)"/>
+            <!-- 中景松林與聖誕小鎮木屋 -->
+            <path d="M0 195 Q360 140 740 185 T1440 175 L1440 240 L0 240 Z" fill="rgba(0,0,0,0.28)"/>
+            <!-- 松樹群與發光小屋 -->
+            <g opacity="0.88">
+                <!-- 左側松樹林 -->
+                <polygon points="65,125 38,195 92,195" fill="rgba(6,78,59,0.75)"/>
+                <polygon points="65,102 45,158 85,158" fill="rgba(16,185,129,0.45)"/>
+                <polygon points="120,140 98,198 142,198" fill="rgba(6,78,59,0.8)"/>
+                <!-- 溫馨小木屋 1 -->
+                <rect x="175" y="158" width="58" height="42" fill="rgba(30,20,20,0.85)"/>
+                <polygon points="166,160 204,130 242,160" fill="rgba(255,255,255,0.75)"/>
+                <rect x="190" y="168" width="11" height="12" rx="2" fill="#fde047"/>
+                <rect x="208" y="168" width="11" height="12" rx="2" fill="#fde047"/>
+                <!-- 聖誕教堂尖塔 -->
+                <rect x="310" y="142" width="64" height="58" fill="rgba(24,24,38,0.85)"/>
+                <polygon points="302,144 342,102 382,144" fill="rgba(255,255,255,0.8)"/>
+                <polygon points="335,104 342,68 349,104" fill="rgba(251,191,36,0.85)"/>
+                <circle cx="342" cy="156" r="7" fill="#fde047"/>
+                <rect x="336" y="172" width="12" height="22" rx="6" fill="#fbbf24"/>
+                <!-- 右側松樹與木屋群 -->
+                <polygon points="1060,132 1034,196 1086,196" fill="rgba(6,78,59,0.75)"/>
+                <rect x="1120" y="152" width="66" height="46" fill="rgba(30,20,20,0.85)"/>
+                <polygon points="1110,154 1153,122 1196,154" fill="rgba(255,255,255,0.78)"/>
+                <rect x="1136" y="164" width="12" height="13" rx="2" fill="#fde047"/>
+                <rect x="1158" y="164" width="12" height="13" rx="2" fill="#fde047"/>
+                <polygon points="1250,115 1218,195 1282,195" fill="rgba(6,78,59,0.8)"/>
+                <polygon points="1250,92 1226,150 1274,150" fill="rgba(16,185,129,0.45)"/>
+                <polygon points="1340,135 1312,198 1368,198" fill="rgba(6,78,59,0.75)"/>
+            </g>
+            <!-- 前景厚白雪坡 -->
+            <path d="M0 205 Q380 178 720 202 T1440 192 L1440 240 L0 240 Z" fill="rgba(255,255,255,0.16)"/>
+        </svg>
+    </div>
+
+    <!-- 全螢幕飄雪與金色星塵 Canvas -->
+    <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
+
+    <!-- 頂部聖誕燈串裝飾與音效控制列 -->
+    <header class="relative z-30 w-full">
+        <!-- 閃爍燈飾列 -->
+        <div class="w-full overflow-hidden py-1.5 flex justify-around items-center px-2 opacity-90 pointer-events-none border-b border-white/10 bg-black/15">
+            <span class="fairy-light bg-red-400 text-red-400"></span>
+            <span class="fairy-light bg-amber-300 text-amber-300"></span>
+            <span class="fairy-light bg-emerald-400 text-emerald-400"></span>
+            <span class="fairy-light bg-sky-300 text-sky-300"></span>
+            <span class="fairy-light bg-red-400 text-red-400"></span>
+            <span class="fairy-light bg-amber-300 text-amber-300"></span>
+            <span class="fairy-light bg-emerald-400 text-emerald-400"></span>
+            <span class="fairy-light bg-pink-400 text-pink-400 hidden sm:inline-block"></span>
+            <span class="fairy-light bg-amber-300 text-amber-300 hidden sm:inline-block"></span>
+            <span class="fairy-light bg-emerald-400 text-emerald-400 hidden sm:inline-block"></span>
+            <span class="fairy-light bg-red-400 text-red-400 hidden md:inline-block"></span>
+            <span class="fairy-light bg-sky-300 text-sky-300 hidden md:inline-block"></span>
+        </div>
+
+        <!-- 導航與音樂按鈕 -->
+        <div class="max-w-4xl mx-auto px-4 pt-3 pb-1 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" id="brandLogoBtn" title="返回首頁">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 text-red-950 font-bold text-lg">
+                    🎄
+                </div>
+                <div>
+                    <h1 class="font-serif-tc font-bold text-base sm:text-lg tracking-wide gold-gradient-text leading-tight">冬日星願聖誕卡</h1>
+                    <p class="text-[11px] text-white/70 tracking-wider">互動動態賀卡產生器</p>
+                </div>
+            </div>
+
+            <!-- 右上角八音盒音效開關 -->
+            <button id="audioToggleBtn" type="button"
+                class="glass-panel px-3.5 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium text-amber-100 hover:bg-white/20 active:scale-95 transition-all shadow-md"
+                aria-label="切換聖誕音樂">
+                <i id="audioIcon" class="fa-solid fa-music text-amber-300 animate-bounce"></i>
+                <span id="audioStatusText">八音盒播放中</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="relative z-20 max-w-2xl mx-auto px-4 pt-4 pb-16 min-h-[calc(100vh-84px)] flex flex-col justify-center">
+
+        <!-- ==========================================
+             視圖 1：輸入與客製化介面（寄件人製作模式）
+             ========================================== -->
+        <section id="creatorSection" class="w-full transition-all duration-500">
+            <div class="text-center mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 免費製作・WhatsApp 即時傳心意・由輕鬆誠全力支援
+                </span>
+                <h2 class="font-serif-tc text-2xl sm:text-3xl font-bold tracking-wide text-white drop-shadow">
+                    親手挑選一張<span class="gold-gradient-text">專屬動態聖誕卡</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-white/75 mt-1.5">
+                    填寫名字與祝福，對方點擊連結即可體驗 3D 火漆拆信與八音盒驚喜 ✨
+                </p>
+            </div>
+
+            <form id="cardForm" class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6" novalidate>
+                <!-- 收件人與寄件人雙欄輸入 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="toInput" class="block text-sm font-medium text-amber-100 mb-1.5">
+                            <i class="fa-solid fa-gift text-amber-300 mr-1"></i> 收件人名稱 <span class="text-rose-300">*</span>
+                        </label>
+                        <input id="toInput" type="text" maxlength="24" required
+                            placeholder="例如：阿明 / 親愛的媽媽"
+                            class="w-full rounded-xl bg-black/30 border border-white/25 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition select-text">
+                        <p id="toError" class="hidden text-xs text-rose-300 mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>請輸入收件人名稱</p>
+                    </div>
+
+                    <div>
+                        <label for="fromInput" class="block text-sm font-medium text-amber-100 mb-1.5">
+                            <i class="fa-solid fa-signature text-amber-300 mr-1"></i> 你的名稱（寄件人） <span class="text-rose-300">*</span>
+                        </label>
+                        <input id="fromInput" type="text" maxlength="24" required
+                            placeholder="例如：小美"
+                            class="w-full rounded-xl bg-black/30 border border-white/25 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition select-text">
+                        <p id="fromError" class="hidden text-xs text-rose-300 mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>請輸入你的名稱</p>
+                    </div>
+                </div>
+
+                <!-- 聖誕卡片卡通插畫選擇（3 款超豐富卡通場景） -->
+                <div>
+                    <label class="block text-sm font-medium text-amber-100 mb-2">
+                        <i class="fa-solid fa-wand-sparkles text-amber-300 mr-1"></i> 1. 選擇聖誕卡動態卡通插畫（3 款豐富場景）
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="themeSelector">
+                        <!-- 主題 1: 經典暖紅金 -->
+                        <button type="button" data-theme="classic"
+                            class="theme-card-btn group relative rounded-2xl p-3.5 text-left border-2 border-amber-400 bg-gradient-to-br from-red-900/85 to-amber-900/60 transition-all hover:scale-[1.02] active:scale-95 shadow-lg">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">🎅🦌🎄</span>
+                                <span class="theme-check w-5 h-5 rounded-full bg-amber-400 text-red-950 flex items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+                            </div>
+                            <div class="font-serif-tc font-bold text-sm text-amber-200">聖誕老人壁爐派對</div>
+                            <div class="text-[11px] text-white/75 mt-0.5">聖誕老人・紅鼻馴鹿・暖火壁爐</div>
+                        </button>
+
+                        <!-- 主題 2: 極光浪漫夜 -->
+                        <button type="button" data-theme="aurora"
+                            class="theme-card-btn group relative rounded-2xl p-3.5 text-left border-2 border-white/15 bg-gradient-to-br from-slate-900/85 via-indigo-950/85 to-teal-900/60 transition-all hover:scale-[1.02] active:scale-95">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">⛄🐧🌌</span>
+                                <span class="theme-check hidden w-5 h-5 rounded-full bg-amber-400 text-slate-950 items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+                            </div>
+                            <div class="font-serif-tc font-bold text-sm text-cyan-200">極光雪人企鵝樂園</div>
+                            <div class="text-[11px] text-white/75 mt-0.5">雪人企鵝・發光冰屋・飛天雪橇</div>
+                        </button>
+
+                        <!-- 主題 3: 童話森林綠 -->
+                        <button type="button" data-theme="forest"
+                            class="theme-card-btn group relative rounded-2xl p-3.5 text-left border-2 border-white/15 bg-gradient-to-br from-emerald-950/90 to-amber-950/65 transition-all hover:scale-[1.02] active:scale-95">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xl">🏠🍪🦌</span>
+                                <span class="theme-check hidden w-5 h-5 rounded-full bg-amber-400 text-emerald-950 items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+                            </div>
+                            <div class="font-serif-tc font-bold text-sm text-emerald-200">童話薑餅屋森林</div>
+                            <div class="text-[11px] text-white/75 mt-0.5">糖果薑餅屋・薑餅人・森林小鹿</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 聖誕背景氛圍選擇（6 款豐富聖誕背景） -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-medium text-amber-100">
+                            <i class="fa-solid fa-mountain-sun text-amber-300 mr-1"></i> 2. 選擇聖誕背景場景（6 款節日背景）
+                        </label>
+                        <span class="text-[11px] text-amber-200/80">可自由配搭任何卡通插畫</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="bgSelector">
+                        <button type="button" data-bg="crimson"
+                            class="bg-scene-btn rounded-xl px-3 py-2.5 text-left border-2 border-amber-400 bg-gradient-to-r from-red-950 via-red-800 to-amber-900 transition hover:scale-[1.02] active:scale-95 shadow-md flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-amber-200">🍷 暖紅壁爐星夜</div>
+                                <div class="text-[10px] text-white/70">經典紅金雪鎮</div>
+                            </div>
+                            <i class="bg-check fa-solid fa-circle-check text-amber-300 text-sm"></i>
+                        </button>
+
+                        <button type="button" data-bg="aurora"
+                            class="bg-scene-btn rounded-xl px-3 py-2.5 text-left border-2 border-white/15 bg-gradient-to-r from-slate-950 via-indigo-900 to-teal-900 transition hover:scale-[1.02] active:scale-95 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-cyan-200">🌌 冰島夢幻極光</div>
+                                <div class="text-[10px] text-white/70">極光星空峽灣</div>
+                            </div>
+                            <i class="bg-check hidden fa-solid fa-circle-check text-amber-300 text-sm"></i>
+                        </button>
+
+                        <button type="button" data-bg="forest"
+                            class="bg-scene-btn rounded-xl px-3 py-2.5 text-left border-2 border-white/15 bg-gradient-to-r from-emerald-950 via-green-900 to-teal-950 transition hover:scale-[1.02] active:scale-95 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-200">🌲 松林童話雪鎮</div>
+                                <div class="text-[10px] text-white/70">森系木屋暖光</div>
+                            </div>
+                            <i class="bg-check hidden fa-solid fa-circle-check text-amber-300 text-sm"></i>
+                        </button>
+
+                        <button type="button" data-bg="crystal"
+                            class="bg-scene-btn rounded-xl px-3 py-2.5 text-left border-2 border-white/15 bg-gradient-to-r from-sky-950 via-blue-900 to-indigo-950 transition hover:scale-[1.02] active:scale-95 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-sky-200">❄️ 冰雪奇緣銀藍</div>
+                                <div class="text-[10px] text-white/70">冰晶銀白皇宮</div>
+                            </div>
+                            <i class="bg-check hidden fa-solid fa-circle-check text-amber-300 text-sm"></i>
+                        </button>
+
+                        <button type="button" data-bg="berry"
+                            class="bg-scene-btn rounded-xl px-3 py-2.5 text-left border-2 border-white/15 bg-gradient-to-r from-rose-950 via-pink-900 to-amber-950 transition hover:scale-[1.02] active:scale-95 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-pink-200">🍬 甜美莓果粉金</div>
+                                <div class="text-[10px] text-white/70">浪漫粉紅糖果夜</div>
+                            </div>
+                            <i class="bg-check hidden fa-solid fa-circle-check text-amber-300 text-sm"></i>
+                        </button>
+
+                        <button type="button" data-bg="royal"
+                            class="bg-scene-btn rounded-xl px-3 py-2.5 text-left border-2 border-white/15 bg-gradient-to-r from-purple-950 via-fuchsia-950 to-indigo-950 transition hover:scale-[1.02] active:scale-95 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-purple-200">🔔 紫金伯利恆夜</div>
+                                <div class="text-[10px] text-white/70">皇室紫金鐘聲</div>
+                            </div>
+                            <i class="bg-check hidden fa-solid fa-circle-check text-amber-300 text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 精選祝福語快速填入 + 自訂輸入框 -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="msgInput" class="text-sm font-medium text-amber-100">
+                            <i class="fa-solid fa-feather-pointed text-amber-300 mr-1"></i> 聖誕祝福心意
+                        </label>
+                        <span class="text-[11px] text-amber-200/80">點選下方按鈕可快速套用</span>
+                    </div>
+
+                    <!-- 4 個一鍵套用按鈕 -->
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <button type="button" data-preset="0" class="preset-btn text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400/25 border border-white/20 hover:border-amber-300/50 text-amber-100 transition active:scale-95">
+                            🕯️ 溫馨平安祝福
+                        </button>
+                        <button type="button" data-preset="1" class="preset-btn text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400/25 border border-white/20 hover:border-amber-300/50 text-amber-100 transition active:scale-95">
+                            🎅 幽默吃大餐不胖
+                        </button>
+                        <button type="button" data-preset="2" class="preset-btn text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400/25 border border-white/20 hover:border-amber-300/50 text-amber-100 transition active:scale-95">
+                            💖 摯友家人感謝
+                        </button>
+                        <button type="button" data-preset="3" class="preset-btn text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400/25 border border-white/20 hover:border-amber-300/50 text-amber-100 transition active:scale-95">
+                            🌟 新年好運展望
+                        </button>
+                    </div>
+
+                    <textarea id="msgInput" rows="4" maxlength="200"
+                        placeholder="寫下你想對他/她說的聖誕祝福..."
+                        class="w-full rounded-2xl bg-black/30 border border-white/25 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition resize-none leading-relaxed select-text">願這閃爍溫暖的聖誕季節，為你帶來滿滿的平安、喜樂與笑聲！祝聖誕快樂，新的一年心想事成 ✨🎄</textarea>
+                    <div class="flex justify-end mt-1">
+                        <span id="charCount" class="text-[11px] text-white/55">45 / 200 字</span>
+
+                    </div>
+                </div>
+
+                <!-- 生成按鈕 -->
+                <button type="submit"
+                    class="w-full py-4 px-6 rounded-2xl font-serif-tc font-bold text-base sm:text-lg text-red-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-xl shadow-amber-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <span>✨ 生成專屬動態聖誕卡</span>
+                </button>
+            </form>
+        </section>
+
+
+        <!-- ==========================================
+             視圖 2：動態聖誕卡互動體驗（信封拆開 + 卡片內頁 + 分享面板）
+             ========================================== -->
+        <section id="cardExperienceSection" class="hidden w-full flex-col items-center">
+
+            <!-- 狀態提示標題（收件人模式或寄件人預覽模式） -->
+            <div id="stageHeader" class="text-center mb-6 px-2">
+                <div id="modeBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/35 mb-2">
+                    <i class="fa-solid fa-envelope-open-text"></i> 專屬聖誕祝福已送達
+                </div>
+                <h2 id="stageTitle" class="font-serif-tc text-xl sm:text-2xl font-bold text-white drop-shadow">
+                    點擊金色火漆印章，拆開你的聖誕卡 ✨
+                </h2>
+            </div>
+
+            <!-- 階段 A：立體 3D 火漆信封 -->
+            <div id="envelopeStage" class="envelope-stage w-full py-6 flex flex-col items-center justify-center">
+                <div id="envelopeBox" class="envelope-wrapper cursor-pointer" role="button" tabindex="0" aria-label="點擊拆開聖誕信封">
+                    <!-- 信封底層 -->
+                    <div class="envelope-back"></div>
+
+                    <!-- 信封內小卡片 -->
+                    <div class="envelope-inner-card">
+                        <div class="text-center px-4">
+                            <p class="font-serif-tc text-xs text-amber-800/80 tracking-widest uppercase">Merry Christmas</p>
+                            <p id="envelopeInnerTo" class="font-serif-tc font-bold text-base text-red-900 mt-1 truncate max-w-[220px]">致：摯友</p>
+                        </div>
+                    </div>
+
+                    <!-- 信封前折口袋與收件人燙金名牌 -->
+                    <div class="envelope-pocket flex flex-col justify-end items-center pb-4 px-4">
+                        <div class="bg-black/25 backdrop-blur-xs border border-amber-300/35 rounded-xl px-4 py-1.5 text-center max-w-[85%] shadow-inner">
+                            <p id="envelopeRecipientLabel" class="font-serif-tc font-bold text-sm sm:text-base text-amber-200 truncate">
+                                致：親愛的朋友
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 信封上蓋 -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- 火漆印章 -->
+                    <div id="waxSealBtn" class="wax-seal" title="點擊拆開信封">
+                        <div class="w-12 h-12 rounded-full border border-amber-900/40 flex flex-col items-center justify-center text-amber-950">
+                            <i class="fa-solid fa-snowflake text-lg drop-shadow-xs"></i>
+                            <span class="text-[9px] font-bold tracking-tighter leading-none mt-0.5">OPEN</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-7 text-xs sm:text-sm text-amber-200/90 flex items-center gap-2 animate-pulse">
+                    <i class="fa-solid fa-hand-pointer"></i> 輕觸火漆印章開啟祝福與八音盒旋律
+                </p>
+            </div>
+
+            <!-- 階段 B：展開後的精美聖誕卡片內頁 -->
+            <div id="openedCardContainer" class="hidden w-full max-w-lg mx-auto">
+                <div id="cardPaper" class="greeting-card-modal relative rounded-3xl p-1.5 shadow-2xl overflow-hidden"
+                     style="background: linear-gradient(135deg, #fde047, #d97706, #fef08a, #b45309);">
+
+                    <!-- 卡片米白/主題內襯紙張 -->
+                    <div id="cardInnerBody" class="card-snow-pattern relative rounded-[20px] bg-[#fffdf7] text-stone-800 px-5 py-7 sm:px-8 sm:py-8 overflow-hidden">
+
+                        <!-- 四角古典金色花紋邊框與聖誕冬青葉裝飾 -->
+                        <div class="pointer-events-none absolute inset-2.5 border border-amber-600/35 rounded-2xl"></div>
+                        <div class="pointer-events-none absolute inset-3.5 border border-dashed border-amber-500/25 rounded-xl"></div>
+                        <!-- 左上與右上聖誕冬青紅果角花 -->
+                        <svg class="pointer-events-none absolute top-3.5 left-3.5 w-10 h-10 opacity-85" viewBox="0 0 48 48" fill="none">
+                            <path d="M8 26 C8 14 18 8 30 10 C22 16 18 20 8 26 Z" fill="#15803d"/>
+                            <path d="M12 12 C22 12 28 22 26 32 C18 24 16 18 12 12 Z" fill="#166534"/>
+                            <circle cx="13" cy="13" r="4" fill="#dc2626"/>
+                            <circle cx="20" cy="11" r="3.2" fill="#ef4444"/>
+                            <circle cx="11" cy="20" r="3.2" fill="#b91c1c"/>
+                        </svg>
+                        <svg class="pointer-events-none absolute top-3.5 right-3.5 w-10 h-10 opacity-85 -scale-x-100" viewBox="0 0 48 48" fill="none">
+                            <path d="M8 26 C8 14 18 8 30 10 C22 16 18 20 8 26 Z" fill="#15803d"/>
+                            <path d="M12 12 C22 12 28 22 26 32 C18 24 16 18 12 12 Z" fill="#166534"/>
+                            <circle cx="13" cy="13" r="4" fill="#dc2626"/>
+                            <circle cx="20" cy="11" r="3.2" fill="#ef4444"/>
+                            <circle cx="11" cy="20" r="3.2" fill="#b91c1c"/>
+                        </svg>
+
+                        <!-- 頂部節日英文題字 -->
+                        <div class="text-center relative z-10">
+                            <p id="cardThemeSubtitle" class="font-serif-tc italic text-xs sm:text-sm tracking-[0.22em] text-amber-700 font-semibold uppercase">
+                                Season's Greetings &amp; Warm Wishes
+                            </p>
+                            <h3 class="font-serif-tc font-black text-2xl sm:text-3xl text-red-900 mt-0.5 tracking-wide" id="cardMainHeading">
+                                聖誕快樂
+                            </h3>
+                        </div>
+
+                        <!-- 互動 SVG 動態主題插畫區（點擊觸發彩蛋） -->
+                        <div class="relative z-10 my-4 flex flex-col items-center">
+                            <div id="interactiveIllustration"
+                                 class="w-full max-w-[310px] sm:max-w-[350px] cursor-pointer float-slow p-1.5 rounded-2xl transition-transform active:scale-95 flex justify-center"
+                                 role="button" tabindex="0" title="點擊我有聖誕小驚喜！">
+                                <!-- 由 JS 根據所選主題動態注入豐富全景卡通 SVG 插畫 -->
+                            </div>
+                            <span id="easterEggHint" class="mt-1 text-[11px] text-amber-800/90 bg-amber-100/90 px-3 py-0.5 rounded-full border border-amber-300/70 flex items-center gap-1 shadow-2xs">
+                                <i class="fa-solid fa-sparkles text-amber-500"></i> 點擊卡通插畫觸發隱藏祝福彩蛋
+                            </span>
+                        </div>
+
+                        <!-- 收件人上款 -->
+                        <div class="relative z-10 mt-4">
+                            <p class="font-serif-tc font-bold text-lg sm:text-xl text-red-950 border-b border-amber-600/25 pb-1.5 inline-block">
+                                致 <span id="cardToDisplay">親愛的朋友</span>：
+                            </p>
+                        </div>
+
+                        <!-- 祝福內文 -->
+                        <div class="relative z-10 my-4">
+                            <p id="cardMsgDisplay" class="font-serif-tc text-base sm:text-[17px] leading-8 text-stone-700 whitespace-pre-line break-words select-text">
+                            </p>
+                        </div>
+
+                        <!-- 寄件人下款及日期 -->
+                        <div class="relative z-10 mt-6 pt-3 border-t border-amber-700/15 flex flex-col items-end text-right">
+                            <p class="font-serif-tc font-bold text-base sm:text-lg text-red-950">
+                                <span id="cardFromDisplay">好友</span> 敬賀 ✨
+                            </p>
+                            <p id="cardDateDisplay" class="text-xs text-stone-500 mt-0.5 font-serif-tc tracking-wider">
+                                2026 聖誕佳節
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     寄件人專屬：WhatsApp 分享與傳送控制台
+                     ========================================== -->
+                <div id="senderSharePanel" class="mt-6 glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-serif-tc font-bold text-base sm:text-lg text-amber-200 flex items-center gap-2">
+                                <i class="fa-brands fa-whatsapp text-emerald-400 text-xl"></i> 立即傳送給收件人
+                            </h4>
+                            <p class="text-xs text-white/75 mt-0.5">收件人開啟連結後，將看到專屬立體信封與拆信動畫！</p>
+                        </div>
+                    </div>
+
+                    <!-- 核心醒目按鈕：透過 WhatsApp 傳送給收件人 -->
+                    <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="w-full py-4 px-5 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-bold text-base sm:text-lg shadow-xl shadow-emerald-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                        <span>透過 WhatsApp 傳送給 <span id="waBtnToName">收件人</span></span>
+                    </a>
+
+                    <!-- 圖片分享、下載圖片、複製訊息三合一功能列 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button id="nativeShareImgBtn" type="button"
+                            class="py-3 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium text-white flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-share-nodes text-amber-300"></i>
+                            <span>傳送卡片圖片</span>
+                        </button>
+
+                        <button id="downloadImgBtn" type="button"
+                            class="py-3 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium text-white flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-download text-amber-300"></i>
+                            <span>下載聖誕卡圖片</span>
+                        </button>
+
+                        <button id="copyLinkBtn" type="button"
+                            class="py-3 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium text-white flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-copy text-amber-300"></i>
+                            <span>複製祝福及連結</span>
+                        </button>
+                    </div>
+
+                    <!-- 預覽拆信視角 & 返回修改按鈕 -->
+                    <div class="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+                        <button id="replayEnvelopeBtn" type="button"
+                            class="text-xs sm:text-sm text-amber-200 hover:text-amber-100 py-1.5 px-3 rounded-lg hover:bg-white/10 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i> 預覽收件人拆信視角
+                        </button>
+
+                        <button id="editCardBtn" type="button"
+                            class="text-xs sm:text-sm text-white/85 hover:text-white py-1.5 px-3 rounded-lg hover:bg-white/10 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square"></i> 返回修改 / 再寫一張
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     收件人專屬底部按鈕：我也要製作一張
+                     ========================================== -->
+                <div id="recipientFooterPanel" class="hidden mt-6 text-center space-y-3">
+                    <div class="glass-panel rounded-2xl p-5">
+                        <p class="text-xs sm:text-sm text-amber-100/90 mb-3">
+                            感受到這份溫暖了嗎？你也可以免費寫一張動態聖誕卡送給重要的人 ✨
+                        </p>
+                        <button id="makeMyOwnBtn" type="button"
+                            class="w-full py-3.5 px-6 rounded-xl font-serif-tc font-bold text-sm sm:text-base text-red-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:from-amber-200 hover:to-amber-400 shadow-lg shadow-amber-500/25 active:scale-95 transition">
+                            我也要製作一張聖誕卡送給朋友 🎄
+                        </button>
+                        <button id="recipientReplayBtn" type="button"
+                            class="mt-3 text-xs text-white/75 hover:text-white underline underline-offset-4">
+                            重播拆信封動畫
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 隱藏高解析度匯出圖片專用 Canvas -->
+    <canvas id="exportCardCanvas" width="1080" height="1440" class="hidden"></canvas>
+
+    <!-- 浮動訊息提示框 (Toast) -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-stone-900/95 text-amber-100 border border-amber-400/40 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-medium backdrop-blur-md">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="toastMessage">已複製連結！</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 聖誕卡通主題 (3款) 與 聖誕背景場景 (6款) 資料庫
+         * ============================================================================
+         */
+        const BACKGROUNDS = {
+            crimson: {
+                id: 'crimson',
+                name: '暖紅壁爐星夜',
+                bgFrom: '#450a0a',
+                bgVia: '#7f1d1d',
+                bgTo: '#1c0404',
+                envelopeMain: '#991b1b',
+                envelopeFlap: '#b91c1c',
+                envelopePocket: '#7f1d1d',
+                auroraOpacity: '0.32',
+                auroraGrad: 'linear-gradient(115deg, rgba(251,191,36,0.32), rgba(239,68,68,0.28), rgba(245,158,11,0.22))',
+                exportGrad: ['#5c0a0a', '#8b1a1a', '#2b0505']
+            },
+            aurora: {
+                id: 'aurora',
+                name: '冰島夢幻極光',
+                bgFrom: '#0f172a',
+                bgVia: '#1e1b4b',
+                bgTo: '#042f2e',
+                envelopeMain: '#1e3a8a',
+                envelopeFlap: '#2563eb',
+                envelopePocket: '#172554',
+                auroraOpacity: '0.78',
+                auroraGrad: 'linear-gradient(115deg, rgba(52,211,153,0.5), rgba(56,189,248,0.45), rgba(167,139,250,0.42))',
+                exportGrad: ['#090d1f', '#1e1b4b', '#0f4c5c']
+            },
+            forest: {
+                id: 'forest',
+                name: '松林童話雪鎮',
+                bgFrom: '#064e3b',
+                bgVia: '#14532d',
+                bgTo: '#052e16',
+                envelopeMain: '#166534',
+                envelopeFlap: '#15803d',
+                envelopePocket: '#14532d',
+                auroraOpacity: '0.45',
+                auroraGrad: 'linear-gradient(115deg, rgba(74,222,128,0.35), rgba(250,204,21,0.28), rgba(20,184,166,0.3))',
+                exportGrad: ['#052e16', '#14532d', '#1e3a29']
+            },
+            crystal: {
+                id: 'crystal',
+                name: '冰雪奇緣銀藍',
+                bgFrom: '#0c4a6e',
+                bgVia: '#1e3a8a',
+                bgTo: '#082f49',
+                envelopeMain: '#0369a1',
+                envelopeFlap: '#0284c7',
+                envelopePocket: '#075985',
+                auroraOpacity: '0.68',
+                auroraGrad: 'linear-gradient(115deg, rgba(186,230,253,0.48), rgba(56,189,248,0.42), rgba(129,140,248,0.38))',
+                exportGrad: ['#082f49', '#0c4a6e', '#1e3a8a']
+            },
+            berry: {
+                id: 'berry',
+                name: '甜美莓果粉金',
+                bgFrom: '#500724',
+                bgVia: '#831843',
+                bgTo: '#2e0516',
+                envelopeMain: '#9d174d',
+                envelopeFlap: '#be185d',
+                envelopePocket: '#831843',
+                auroraOpacity: '0.52',
+                auroraGrad: 'linear-gradient(115deg, rgba(244,114,182,0.42), rgba(251,191,36,0.32), rgba(251,113,133,0.35))',
+                exportGrad: ['#4c0519', '#831843', '#3b071e']
+            },
+            royal: {
+                id: 'royal',
+                name: '紫金伯利恆夜',
+                bgFrom: '#2e1065',
+                bgVia: '#4c1d95',
+                bgTo: '#170736',
+                envelopeMain: '#5b21b6',
+                envelopeFlap: '#6d28d9',
+                envelopePocket: '#4c1d95',
+                auroraOpacity: '0.60',
+                auroraGrad: 'linear-gradient(115deg, rgba(192,132,252,0.45), rgba(251,191,36,0.35), rgba(129,140,248,0.38))',
+                exportGrad: ['#1e0942', '#4c1d95', '#2e1065']
+            }
+        };
+
+        const THEMES = {
+            classic: {
+                id: 'classic',
+                name: '聖誕老人壁爐派對',
+                defaultBg: 'crimson',
+                cardPaperBg: '#fffdf7',
+                cardHeadingColor: '#7f1d1d',
+                subtitle: "Season's Greetings & Warm Wishes",
+                heading: '聖誕快樂',
+                easterEmojis: ['🎅', '🦌', '🎁', '🎄', '🔔', '🧦', '✨']
+            },
+            aurora: {
+                id: 'aurora',
+                name: '極光雪人企鵝樂園',
+                defaultBg: 'aurora',
+                cardPaperBg: '#f8fafc',
+                cardHeadingColor: '#1e3a8a',
+                subtitle: 'Magical Aurora & Polar Friends',
+                heading: '星願聖誕快樂',
+                easterEmojis: ['⛄', '🐧', '❄️', '🌌', '🌠', '🎁', '✨']
+            },
+            forest: {
+                id: 'forest',
+                name: '童話薑餅屋森林',
+                defaultBg: 'forest',
+                cardPaperBg: '#fefce8',
+                cardHeadingColor: '#14532d',
+                subtitle: 'Sweet Gingerbread & Cozy Woodland',
+                heading: '溫馨聖誕快樂',
+                easterEmojis: ['🍪', '🏠', '🦌', '🍭', '🎄', '🍬', '🌟']
+            }
+        };
+
+        const PRESET_MESSAGES = [
+            "願這閃爍溫暖的聖誕季節，為你帶來滿滿的平安、喜樂與笑聲！祝聖誕快樂，新的一年心想事成 ✨🎄",
+            "叮叮噹！聖誕老人說今年表現最好的朋友，可以獲得「狂吃聖誕大餐都唔會肥」特別魔法！祝你聖誕大快樂 🎅🍗🍰",
+            "感謝這一年有你的陪伴與支持，讓平凡的日子都變得閃閃發光。在這溫馨的冬日，把最真摯的祝福送給你，聖誕快樂 💖🕯️",
+            "願聖誕的燭光溫暖你的心房，把所有煩惱都留在今年，迎接充滿好運、健康與驚喜的新一年！Merry Christmas & Happy New Year 🌟🥂"
+        ];
+
+        // 應用程式狀態
+        const state = {
+            to: '',
+            from: '',
+            msg: PRESET_MESSAGES[0],
+            theme: 'classic',
+            bg: 'crimson',
+            customBgSelected: false,
+            isRecipientMode: false, // 是否由 URL 參數進入收件人拆信視角
+            isEnvelopeOpened: false,
+            easterClickCount: 0
+        };
+
+        /**
+         * ============================================================================
+         * 2. Web Audio API 純程式碼聖誕八音盒合成器（預設開啟並支援無縫自動解鎖播放）
+         * ============================================================================
+         */
+        class MusicBoxSynth {
+            constructor() {
+                this.ctx = null;
+                this.isPlaying = true; // 預設開啟音樂盒
+                this.userMuted = false;
+                this.timerId = null;
+                this.noteIndex = 0;
+
+                // 柔和八音盒旋律音符表 (頻率 Hz, 拍長秒數) - We Wish You a Merry Christmas + Jingle Bells
+                this.melody = [
+                    // We Wish You a Merry Christmas
+                    [392.00, 0.42], [523.25, 0.42], [523.25, 0.22], [587.33, 0.22], [523.25, 0.22], [493.88, 0.22], [440.00, 0.42], [440.00, 0.42],
+                    [440.00, 0.42], [587.33, 0.42], [587.33, 0.22], [659.25, 0.22], [587.33, 0.22], [523.25, 0.22], [493.88, 0.42], [392.00, 0.42],
+                    [392.00, 0.42], [659.25, 0.42], [659.25, 0.22], [698.46, 0.22], [659.25, 0.22], [587.33, 0.22], [523.25, 0.42], [440.00, 0.42],
+                    [392.00, 0.22], [392.00, 0.22], [440.00, 0.42], [587.33, 0.42], [493.88, 0.42], [523.25, 0.78],
+                    // Jingle Bells 副歌精華
+                    [659.25, 0.35], [659.25, 0.35], [659.25, 0.70],
+                    [659.25, 0.35], [659.25, 0.35], [659.25, 0.70],
+                    [659.25, 0.35], [783.99, 0.35], [523.25, 0.52], [587.33, 0.20], [659.25, 0.90],
+                    [698.46, 0.35], [698.46, 0.35], [698.46, 0.52], [698.46, 0.20],
+                    [698.46, 0.35], [659.25, 0.35], [659.25, 0.35], [659.25, 0.20], [659.25, 0.20],
+                    [783.99, 0.35], [783.99, 0.35], [698.46, 0.35], [587.33, 0.35], [523.25, 0.95]
+                ];
+            }
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                        this.ctx.onstatechange = () => {
+                            if (this.ctx && this.ctx.state === 'running' && this.isPlaying && !this.timerId) {
+                                this.scheduleNext();
+                            }
+                        };
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            // 網頁載入時預設啟動八音盒，並在首次輕觸畫面時自動解鎖瀏覽器音訊限制
+            enableDefaultAutoPlay() {
+                this.isPlaying = true;
+                this.userMuted = false;
+                this.updateUI();
+                try {
+                    this.initContext();
+                    if (this.ctx && this.ctx.state === 'running' && !this.timerId) {
+                        this.scheduleNext();
+                    }
+                } catch (e) {
+                    // 等待首次手勢解鎖
+                }
+
+                const unlockHandler = (e) => {
+                    // 若用家直接點擊右上角音樂開關按鈕，交由按鈕自身處理
+                    if (e && e.target && e.target.closest && e.target.closest('#audioToggleBtn')) {
+                        return;
+                    }
+                    if (this.isPlaying && !this.userMuted) {
+                        this.initContext();
+                        if (this.ctx && this.ctx.state === 'running' && !this.timerId) {
+                            this.scheduleNext();
+                        }
+                    }
+                };
+
+                ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
+                    window.addEventListener(evt, unlockHandler, { capture: true, passive: true });
+                });
+            }
+
+            // 播放單顆八音盒金屬清脆撥片音色
+            playMusicBoxNote(freq, duration) {
+                if (!this.ctx || this.ctx.state !== 'running') return;
+                const now = this.ctx.currentTime;
+
+                // 主音正弦波 + 高八度泛音營造水晶八音盒質感
+                const oscMain = this.ctx.createOscillator();
+                const oscOvertone = this.ctx.createOscillator();
+                const gainMain = this.ctx.createGain();
+                const gainOvertone = this.ctx.createGain();
+
+                oscMain.type = 'sine';
+                oscMain.frequency.setValueAtTime(freq, now);
+
+                oscOvertone.type = 'triangle';
+                oscOvertone.frequency.setValueAtTime(freq * 2, now);
+
+                gainMain.gain.setValueAtTime(0.001, now);
+                gainMain.gain.exponentialRampToValueAtTime(0.14, now + 0.018);
+                gainMain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 2.1);
+
+                gainOvertone.gain.setValueAtTime(0.001, now);
+                gainOvertone.gain.exponentialRampToValueAtTime(0.035, now + 0.01);
+                gainOvertone.gain.exponentialRampToValueAtTime(0.0005, now + duration * 0.9);
+
+                oscMain.connect(gainMain);
+                oscOvertone.connect(gainOvertone);
+                gainMain.connect(this.ctx.destination);
+                gainOvertone.connect(this.ctx.destination);
+
+                oscMain.start(now);
+                oscOvertone.start(now);
+                oscMain.stop(now + duration * 2.2);
+                oscOvertone.stop(now + duration);
+            }
+
+            // 拆信或彩蛋時的魔法風鈴音效
+            playSparkleChime() {
+                if (this.userMuted) return;
+                try {
+                    this.initContext();
+                    if (!this.ctx) return;
+                    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                    notes.forEach((f, idx) => {
+                        setTimeout(() => this.playMusicBoxNote(f, 0.35), idx * 65);
+                    });
+                } catch (e) {
+                    // 忽略瀏覽器音效阻擋錯誤
+                }
+            }
+
+            start() {
+                try {
+                    this.userMuted = false;
+                    this.isPlaying = true;
+                    this.initContext();
+                    this.updateUI();
+                    if (this.ctx && this.ctx.state === 'running' && !this.timerId) {
+                        this.scheduleNext();
+                    }
+                } catch (e) {
+                    console.warn('Web Audio 啟動失敗:', e);
+                }
+            }
+
+            scheduleNext() {
+                if (!this.isPlaying || !this.ctx) {
+                    this.timerId = null;
+                    return;
+                }
+                if (this.ctx.state !== 'running') {
+                    this.timerId = null;
+                    return;
+                }
+                const [freq, dur] = this.melody[this.noteIndex];
+                this.playMusicBoxNote(freq, dur);
+                this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+                this.timerId = setTimeout(() => this.scheduleNext(), dur * 1000);
+            }
+
+            stop() {
+                this.isPlaying = false;
+                this.userMuted = true;
+                if (this.timerId) {
+                    clearTimeout(this.timerId);
+                    this.timerId = null;
+                }
+                this.updateUI();
+            }
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.stop();
+                } else {
+                    this.start();
+                }
+            }
+
+            updateUI() {
+                const icon = document.getElementById('audioIcon');
+                const text = document.getElementById('audioStatusText');
+                if (!icon || !text) return;
+                if (this.isPlaying) {
+                    icon.className = 'fa-solid fa-music text-amber-300 animate-bounce';
+                    text.textContent = '八音盒播放中';
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-amber-300/80';
+                    text.textContent = '開啟八音盒';
+                }
+            }
+        }
+
+        const musicBox = new MusicBoxSynth();
+
+        /**
+         * ============================================================================
+         * 3. HTML5 Canvas 飄雪背景、滑鼠/觸控金色星塵軌跡、拆信煙火特效
+         * ============================================================================
+         */
+        class FestiveCanvasFX {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.snowflakes = [];
+                this.sparkles = [];
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+
+                // 滑鼠與手指觸控星塵軌跡
+                window.addEventListener('mousemove', (e) => this.spawnTrail(e.clientX, e.clientY, 2));
+                window.addEventListener('touchmove', (e) => {
+                    if (e.touches && e.touches[0]) {
+                        this.spawnTrail(e.touches[0].clientX, e.touches[0].clientY, 2);
+                    }
+                }, { passive: true });
+                window.addEventListener('touchstart', (e) => {
+                    if (e.touches && e.touches[0]) {
+                        this.spawnTrail(e.touches[0].clientX, e.touches[0].clientY, 5);
+                    }
+                }, { passive: true });
+
+                this.initSnow();
+            }
+
+            resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
+                this.canvas.style.width = this.width + 'px';
+                this.canvas.style.height = this.height + 'px';
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            initSnow() {
+                const count = this.width < 640 ? 65 : 115;
+                this.snowflakes = [];
+                for (let i = 0; i < count; i++) {
+                    this.snowflakes.push({
+                        x: Math.random() * this.width,
+                        y: Math.random() * this.height,
+                        r: Math.random() * 2.8 + 1.1,
+                        speedY: Math.random() * 0.9 + 0.35,
+                        speedX: (Math.random() - 0.5) * 0.5,
+                        swing: Math.random() * Math.PI * 2,
+                        swingSpeed: Math.random() * 0.02 + 0.008,
+                        alpha: Math.random() * 0.65 + 0.25,
+                        isCrystal: i % 6 === 0, // 加入精緻六角冰晶雪花
+                        rot: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.018
+                    });
+                }
+            }
+
+            spawnTrail(x, y, count = 2) {
+                if (this.sparkles.length > 180) return;
+                const colors = ['#fde047', '#fbbf24', '#fffbeb', '#fef08a', '#f59e0b'];
+                for (let i = 0; i < count; i++) {
+                    this.sparkles.push({
+                        x: x + (Math.random() - 0.5) * 14,
+                        y: y + (Math.random() - 0.5) * 14,
+                        vx: (Math.random() - 0.5) * 1.8,
+                        vy: (Math.random() - 0.5) * 1.8 + 0.5,
+                        size: Math.random() * 3.5 + 1.5,
+                        alpha: 1,
+                        decay: Math.random() * 0.025 + 0.018,
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            // 拆信封時的璀璨金色煙火粒子爆發
+            burstFireworks(cx, cy) {
+                const colors = ['#fde047', '#fbbf24', '#ffffff', '#fb7185', '#34d399', '#38bdf8'];
+                for (let i = 0; i < 85; i++) {
+                    const angle = (Math.PI * 2 * i) / 85 + (Math.random() - 0.5) * 0.2;
+                    const speed = Math.random() * 7.5 + 2.2;
+                    this.sparkles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1.5,
+                        size: Math.random() * 4.5 + 2,
+                        alpha: 1,
+                        decay: Math.random() * 0.014 + 0.01,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        gravity: 0.08
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+
+                // 繪製圓點飄雪與六角冰晶雪花
+                for (const s of this.snowflakes) {
+                    s.swing += s.swingSpeed;
+                    s.y += s.speedY;
+                    s.x += Math.sin(s.swing) * 0.45 + s.speedX;
+                    s.rot += s.rotSpeed;
+
+                    if (s.y > this.height + 12) {
+                        s.y = -12;
+                        s.x = Math.random() * this.width;
+                    }
+                    if (s.x > this.width + 12) s.x = -12;
+                    if (s.x < -12) s.x = this.width + 12;
+
+                    if (s.isCrystal) {
+                        const arm = s.r * 2.4;
+                        this.ctx.save();
+                        this.ctx.translate(s.x, s.y);
+                        this.ctx.rotate(s.rot);
+                        this.ctx.strokeStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                        this.ctx.lineWidth = 1.1;
+                        this.ctx.beginPath();
+                        for (let k = 0; k < 3; k++) {
+                            this.ctx.rotate(Math.PI / 3);
+                            this.ctx.moveTo(-arm, 0);
+                            this.ctx.lineTo(arm, 0);
+                        }
+                        this.ctx.stroke();
+                        this.ctx.restore();
+                    } else {
+                        this.ctx.beginPath();
+                        this.ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        this.ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                        this.ctx.fill();
+                    }
+                }
+
+                // 繪製星塵與煙火四角星光
+                for (let i = this.sparkles.length - 1; i >= 0; i--) {
+                    const p = this.sparkles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.gravity) p.vy += p.gravity;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        this.sparkles.splice(i, 1);
+                        continue;
+                    }
+
+                    this.ctx.save();
+                    this.ctx.globalAlpha = Math.max(0, p.alpha);
+                    this.ctx.translate(p.x, p.y);
+                    this.ctx.fillStyle = p.color;
+
+                    // 繪製精緻十字星芒
+                    const r = p.size;
+                    this.ctx.beginPath();
+                    for (let j = 0; j < 4; j++) {
+                        this.ctx.rotate(Math.PI / 2);
+                        this.ctx.moveTo(0, 0);
+                        this.ctx.quadraticCurveTo(r * 0.25, r * 0.25, 0, r * 2.1);
+                        this.ctx.quadraticCurveTo(-r * 0.25, r * 0.25, 0, 0);
+                    }
+                    this.ctx.fill();
+                    this.ctx.restore();
+                }
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. 3 款超豐富全景卡通聖誕故事插畫產生器（支援動態效果、點擊彩蛋與高畫質匯出）
+         * ============================================================================
+         */
+        function getThemeSVG(themeId) {
+            if (themeId === 'aurora') {
+                // 款式 2：極光雪人、可愛企鵝、發光冰屋與飛天雪橇全景卡通圖
+                return `
+                <svg viewBox="0 0 320 200" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md rounded-2xl">
+                    <defs>
+                        <linearGradient id="aurSky" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#090d24"/>
+                            <stop offset="55%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#0f4c5c"/>
+                        </linearGradient>
+                        <linearGradient id="aurWave1" x1="0" y1="20" x2="320" y2="85" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#34d399" stop-opacity="0.75"/>
+                            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.75"/>
+                        </linearGradient>
+                        <linearGradient id="aurWave2" x1="30" y1="5" x2="290" y2="65" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#fde047" stop-opacity="0.45"/>
+                            <stop offset="55%" stop-color="#2dd4bf" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#818cf8" stop-opacity="0.5"/>
+                        </linearGradient>
+                        <clipPath id="aurClip">
+                            <rect x="4" y="4" width="312" height="192" rx="18"/>
+                        </clipPath>
+                    </defs>
+
+                    <g clip-path="url(#aurClip)">
+                        <!-- 極光星空背景 -->
+                        <rect x="4" y="4" width="312" height="192" fill="url(#aurSky)"/>
+                        <!-- 雙層動態極光絲帶 -->
+                        <path d="M-10 62 Q75 14 160 52 T330 28 L330 76 Q240 100 155 68 T-10 92 Z" fill="url(#aurWave1)">
+                            <animate attributeName="opacity" values="0.65;0.95;0.65" dur="4s" repeatCount="indefinite"/>
+                        </path>
+                        <path d="M-10 38 Q95 6 185 36 T330 16" stroke="url(#aurWave2)" stroke-width="14" stroke-linecap="round" fill="none"/>
+
+                        <!-- 彎月與閃爍繁星 -->
+                        <circle cx="268" cy="38" r="16" fill="#fef08a"/>
+                        <circle cx="275" cy="33" r="14" fill="#131638"/>
+                        <circle cx="42" cy="28" r="2" fill="#fff"/>
+                        <circle cx="96" cy="20" r="1.8" fill="#fde047"/>
+                        <circle cx="152" cy="24" r="2.2" fill="#fff"/>
+                        <circle cx="215" cy="18" r="1.6" fill="#7dd3fc"/>
+                        <!-- 飛越夜空的迷你雪橇剪影 -->
+                        <path d="M185 36 Q205 32 225 29" stroke="#fde047" stroke-width="1.2" stroke-dasharray="2 2"/>
+                        <rect x="180" y="32" width="12" height="6" rx="2" fill="#fde047"/>
+                        <circle cx="204" cy="30" r="2.5" fill="#fde047"/>
+                        <circle cx="216" cy="28" r="2.5" fill="#fde047"/>
+
+                        <!-- 遠景冰山與雪坡 -->
+                        <polygon points="10,142 62,82 118,142" fill="#1e3a8a" opacity="0.65"/>
+                        <polygon points="62,82 46,101 56,104 64,96 74,104 79,101" fill="#e0f2fe" opacity="0.8"/>
+                        <polygon points="210,145 268,86 322,145" fill="#1d4ed8" opacity="0.5"/>
+                        <path d="M4 136 Q95 120 185 135 T316 128 L316 196 L4 196 Z" fill="#e0f2fe"/>
+                        <path d="M4 156 Q120 144 220 158 T316 150 L316 196 L4 196 Z" fill="#f8fafc"/>
+
+                        <!-- 左側發光溫馨冰屋 (Igloo) -->
+                        <path d="M22 148 A36 34 0 0 1 94 148 Z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.5"/>
+                        <path d="M30 132 H86 M25 140 H91 M40 122 H76" stroke="#7dd3fc" stroke-width="1.2"/>
+                        <path d="M52 148 A13 15 0 0 1 78 148 Z" fill="#fef08a" stroke="#38bdf8" stroke-width="1.5"/>
+                        <!-- 冰晶聖誕樹 -->
+                        <polygon points="116,74 92,114 140,114" fill="#0284c7"/>
+                        <polygon points="116,94 86,140 146,140" fill="#0369a1"/>
+                        <path d="M98 112 Q116 118 134 112 M92 138 Q116 145 140 138" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
+                        <polygon points="116,60 119,68 127,69 121,74 123,82 116,78 109,82 111,74 105,69 113,68" fill="#fde047"/>
+                        <circle cx="108" cy="105" r="3" fill="#f472b6"/>
+                        <circle cx="125" cy="124" r="3.2" fill="#fde047"/>
+                        <circle cx="104" cy="128" r="3" fill="#34d399"/>
+
+                        <!-- 主角：超可愛紳士大雪人 -->
+                        <circle cx="172" cy="152" r="27" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+                        <circle cx="172" cy="110" r="20" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+                        <!-- 雪人樹枝手與發光小提燈 -->
+                        <path d="M146 138 L126 124 M198 138 L218 122" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="218" y1="122" x2="218" y2="134" stroke="#92400e" stroke-width="1.5"/>
+                        <rect x="212" y="133" width="12" height="14" rx="3" fill="#fbbf24" stroke="#b45309" stroke-width="1.5">
+                            <animate attributeName="fill" values="#fde047;#f59e0b;#fde047" dur="1.8s" repeatCount="indefinite"/>
+                        </rect>
+                        <!-- 紳士高帽與冬青葉 -->
+                        <rect x="150" y="90" width="44" height="6" rx="3" fill="#1e293b"/>
+                        <rect x="157" y="70" width="30" height="21" rx="3" fill="#1e293b"/>
+                        <rect x="157" y="84" width="30" height="5" fill="#ef4444"/>
+                        <circle cx="182" cy="85" r="3" fill="#22c55e"/>
+                        <circle cx="185" cy="87" r="2" fill="#ef4444"/>
+                        <!-- 雪人表情與紅白條紋圍巾 -->
+                        <circle cx="165" cy="106" r="2.4" fill="#0f172a"/>
+                        <circle cx="179" cy="106" r="2.4" fill="#0f172a"/>
+                        <circle cx="160" cy="113" r="3.5" fill="#fda4af" opacity="0.7"/>
+                        <circle cx="184" cy="113" r="3.5" fill="#fda4af" opacity="0.7"/>
+                        <polygon points="172,109 187,113 172,116" fill="#f97316"/>
+                        <path d="M166 119 Q172 124 178 119" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M154 126 Q172 135 190 126" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M181 129 L188 152" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                        <circle cx="172" cy="144" r="2.8" fill="#1e293b"/>
+                        <circle cx="172" cy="156" r="2.8" fill="#1e293b"/>
+
+                        <!-- 右側：戴聖誕帽的可愛小企鵝與禮物 -->
+                        <ellipse cx="252" cy="156" rx="17" ry="21" fill="#1e293b"/>
+                        <ellipse cx="252" cy="159" rx="11" ry="15" fill="#ffffff"/>
+                        <circle cx="247" cy="146" r="2" fill="#0f172a"/>
+                        <circle cx="257" cy="146" r="2" fill="#0f172a"/>
+                        <polygon points="249,150 255,150 252,155" fill="#f59e0b"/>
+                        <ellipse cx="244" cy="176" rx="5" ry="2.8" fill="#f97316"/>
+                        <ellipse cx="260" cy="176" rx="5" ry="2.8" fill="#f97316"/>
+                        <!-- 企鵝聖誕帽與綠色頸巾 -->
+                        <path d="M238 139 Q252 118 268 139 Z" fill="#ef4444"/>
+                        <rect x="236" y="136" width="32" height="5" rx="2.5" fill="#ffffff"/>
+                        <circle cx="269" cy="133" r="4" fill="#ffffff"/>
+                        <path d="M240 156 Q252 161 264 156" stroke="#10b981" stroke-width="4.5" stroke-linecap="round"/>
+
+                        <!-- 北極糖果路牌與繽紛禮物堆 -->
+                        <line x1="290" y1="126" x2="290" y2="174" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="290" y1="132" x2="290" y2="170" stroke="#ffffff" stroke-width="5" stroke-dasharray="5 5"/>
+                        <rect x="272" y="120" width="34" height="12" rx="3" fill="#b45309"/>
+                        <rect x="74" y="156" width="24" height="22" rx="3" fill="#ec4899"/>
+                        <rect x="84" y="156" width="4" height="22" fill="#fde047"/>
+                        <rect x="74" y="165" width="24" height="4" fill="#fde047"/>
+                        <rect x="104" y="162" width="20" height="17" rx="3" fill="#8b5cf6"/>
+                        <rect x="112" y="162" width="4" height="17" fill="#fef08a"/>
+                    </g>
+                    <!-- 金色故事畫框 -->
+                    <rect x="4" y="4" width="312" height="192" rx="18" stroke="#fbbf24" stroke-width="3" stroke-opacity="0.75"/>
+                </svg>`;
+            } else if (themeId === 'forest') {
+                // 款式 3：夢幻糖果薑餅屋、薑餅人兄妹與森林梅花小鹿全景卡通圖
+                return `
+                <svg viewBox="0 0 320 200" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md rounded-2xl">
+                    <defs>
+                        <linearGradient id="forSky" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#052e16"/>
+                            <stop offset="60%" stop-color="#14532d"/>
+                            <stop offset="100%" stop-color="#166534"/>
+                        </linearGradient>
+                        <clipPath id="forClip">
+                            <rect x="4" y="4" width="312" height="192" rx="18"/>
+                        </clipPath>
+                    </defs>
+
+                    <g clip-path="url(#forClip)">
+                        <!-- 童話森林星夜背景 -->
+                        <rect x="4" y="4" width="312" height="192" fill="url(#forSky)"/>
+                        <!-- 森林掛燈串 -->
+                        <path d="M4 26 Q82 48 160 22 T316 32" stroke="#fef08a" stroke-width="1.2" opacity="0.65"/>
+                        <circle cx="45" cy="34" r="3.5" fill="#ef4444"/>
+                        <circle cx="95" cy="36" r="3.5" fill="#fde047"/>
+                        <circle cx="145" cy="25" r="3.5" fill="#38bdf8"/>
+                        <circle cx="205" cy="24" r="3.5" fill="#f472b6"/>
+                        <circle cx="265" cy="31" r="3.5" fill="#fde047"/>
+
+                        <!-- 遠景松樹群與奶油白雪坡 -->
+                        <polygon points="36,68 10,138 62,138" fill="#064e3b"/>
+                        <polygon points="282,62 252,138 312,138" fill="#064e3b"/>
+                        <path d="M4 134 Q100 120 190 134 T316 128 L316 196 L4 196 Z" fill="#fef3c7"/>
+                        <path d="M4 154 Q130 142 225 156 T316 148 L316 196 L4 196 Z" fill="#fffbeb"/>
+
+                        <!-- 煙囪與飄升愛心炊煙 -->
+                        <rect x="182" y="48" width="18" height="32" rx="2" fill="#92400e"/>
+                        <rect x="179" y="45" width="24" height="7" rx="3.5" fill="#ffffff"/>
+                        <circle cx="191" cy="34" r="5" fill="#ffffff" opacity="0.75">
+                            <animate attributeName="cy" values="38;18;38" dur="3.5s" repeatCount="indefinite"/>
+                            <animate attributeName="opacity" values="0.8;0.2;0.8" dur="3.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="198" cy="22" r="7" fill="#ffffff" opacity="0.55"/>
+
+                        <!-- 中央主角：繽紛糖霜薑餅屋 -->
+                        <rect x="108" y="92" width="104" height="72" rx="4" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                        <!-- 餅乾屋頂與厚白糖霜垂冰 -->
+                        <polygon points="94,98 160,44 226,98" fill="#92400e" stroke="#fffbeb" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M100 98 Q112 108 124 98 T148 98 T172 98 T196 98 T220 98" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        <!-- 屋頂彩色軟糖瓦片 -->
+                        <circle cx="160" cy="62" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+                        <circle cx="140" cy="78" r="4.5" fill="#22c55e" stroke="#fff" stroke-width="1.2"/>
+                        <circle cx="180" cy="78" r="4.5" fill="#ec4899" stroke="#fff" stroke-width="1.2"/>
+                        <circle cx="160" cy="80" r="4.5" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>
+                        <!-- 暖光窗戶與威化餅木門 -->
+                        <path d="M146 164 V130 A14 14 0 0 1 174 130 V164 Z" fill="#78350f" stroke="#ffffff" stroke-width="2.5"/>
+                        <circle cx="168" cy="146" r="2.2" fill="#fde047"/>
+                        <rect x="118" y="114" width="20" height="22" rx="4" fill="#fef08a" stroke="#ffffff" stroke-width="2"/>
+                        <rect x="182" y="114" width="20" height="22" rx="4" fill="#fef08a" stroke="#ffffff" stroke-width="2"/>
+                        <!-- 門旁紅白拐杖糖柱 -->
+                        <rect x="108" y="104" width="5" height="60" fill="#ffffff"/>
+                        <rect x="108" y="108" width="5" height="54" fill="#ef4444" stroke-dasharray="6 6"/>
+                        <rect x="207" y="104" width="5" height="60" fill="#ffffff"/>
+
+                        <!-- 左側：華麗森林聖誕樹與棒棒糖 -->
+                        <polygon points="54,68 26,112 82,112" fill="#15803d"/>
+                        <polygon points="54,90 20,144 88,144" fill="#166534"/>
+                        <path d="M34 110 Q54 118 74 110 M26 142 Q54 150 82 142" stroke="#fefce8" stroke-width="3" stroke-linecap="round"/>
+                        <polygon points="54,54 57,62 65,63 59,68 61,76 54,72 47,76 49,68 43,63 51,62" fill="#fbbf24"/>
+                        <!-- 巨型漩渦棒棒糖 -->
+                        <line x1="92" y1="136" x2="92" y2="168" stroke="#ffffff" stroke-width="3.5"/>
+                        <circle cx="92" cy="130" r="10" fill="#ec4899" stroke="#ffffff" stroke-width="2.5"/>
+                        <circle cx="92" cy="130" r="5" fill="none" stroke="#ffffff" stroke-width="2"/>
+
+                        <!-- 前景左：開心揮手的可愛薑餅人 -->
+                        <circle cx="66" cy="144" r="12" fill="#d97706" stroke="#fff" stroke-width="1.5"/>
+                        <rect x="57" y="155" width="18" height="20" rx="6" fill="#d97706"/>
+                        <line x1="46" y1="158" x2="86" y2="154" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="60" y1="173" x2="56" y2="186" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+                        <line x1="72" y1="173" x2="76" y2="186" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+                        <circle cx="62" cy="142" r="1.8" fill="#fff"/>
+                        <circle cx="70" cy="142" r="1.8" fill="#fff"/>
+                        <path d="M62 148 Q66 152 70 148" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+                        <polygon points="66,156 60,153 60,159" fill="#ef4444"/>
+                        <polygon points="66,156 72,153 72,159" fill="#ef4444"/>
+                        <circle cx="66" cy="164" r="2.2" fill="#22c55e"/>
+                        <circle cx="66" cy="171" r="2.2" fill="#fde047"/>
+
+                        <!-- 前景右：戴紅蝴蝶結的森林梅花小鹿與禮物 -->
+                        <ellipse cx="256" cy="160" rx="18" ry="12" fill="#d97706"/>
+                        <circle cx="242" cy="138" r="12" fill="#d97706"/>
+                        <ellipse cx="232" cy="132" rx="6" ry="3" transform="rotate(-25 232 132)" fill="#b45309"/>
+                        <ellipse cx="252" cy="130" rx="6" ry="3" transform="rotate(25 252 130)" fill="#b45309"/>
+                        <!-- 可愛鹿角 -->
+                        <path d="M238 127 L234 116 M235 120 L230 118 M246 127 L250 116 M249 120 L254 118" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="239" cy="137" r="2" fill="#1e293b"/>
+                        <circle cx="234" cy="141" r="2.8" fill="#ef4444"/>
+                        <!-- 背上梅花白斑點與紅領結 -->
+                        <circle cx="256" cy="156" r="2" fill="#fef3c7"/>
+                        <circle cx="264" cy="158" r="2" fill="#fef3c7"/>
+                        <circle cx="260" cy="163" r="1.8" fill="#fef3c7"/>
+                        <line x1="244" y1="170" x2="242" y2="184" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="266" y1="170" x2="268" y2="184" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M236 148 Q244 152 250 148" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- 糖果步道石 -->
+                        <ellipse cx="160" cy="174" rx="12" ry="4" fill="#f87171"/>
+                        <ellipse cx="160" cy="185" rx="16" ry="4.5" fill="#34d399"/>
+                    </g>
+                    <rect x="4" y="4" width="312" height="192" rx="18" stroke="#fbbf24" stroke-width="3" stroke-opacity="0.75"/>
+                </svg>`;
+            }
+
+            // 預設款式 1：經典暖紅金 — 聖誕老人、紅鼻馴鹿魯道夫、溫暖壁爐聖誕襪與華麗聖誕樹派對
+            return `
+            <svg viewBox="0 0 320 200" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md rounded-2xl">
+                <defs>
+                    <linearGradient id="clsWall" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#5c0a0a"/>
+                        <stop offset="68%" stop-color="#7f1d1d"/>
+                        <stop offset="100%" stop-color="#451a03"/>
+                    </linearGradient>
+                    <clipPath id="clsClip">
+                        <rect x="4" y="4" width="312" height="192" rx="18"/>
+                    </clipPath>
+                </defs>
+
+                <g clip-path="url(#clsClip)">
+                    <!-- 溫暖木屋紅牆與木地板背景 -->
+                    <rect x="4" y="4" width="312" height="150" fill="url(#clsWall)"/>
+                    <rect x="4" y="150" width="312" height="46" fill="#78350f"/>
+                    <ellipse cx="165" cy="176" rx="120" ry="16" fill="#991b1b" stroke="#fbbf24" stroke-width="2"/>
+
+                    <!-- 右上角拱形觀雪窗（窗外星空與飄雪） -->
+                    <path d="M244 88 V44 A24 24 0 0 1 292 44 V88 Z" fill="#0f172a" stroke="#fde68a" stroke-width="3.5"/>
+                    <circle cx="276" cy="38" r="6" fill="#fef08a"/>
+                    <polygon points="258,86 248,86 253,66" fill="#15803d"/>
+                    <circle cx="256" cy="46" r="1.5" fill="#fff"/>
+                    <circle cx="282" cy="58" r="1.8" fill="#fff"/>
+                    <line x1="268" y1="20" x2="268" y2="88" stroke="#fde68a" stroke-width="2.5"/>
+                    <line x1="244" y1="56" x2="292" y2="56" stroke="#fde68a" stroke-width="2.5"/>
+
+                    <!-- 中央紅磚暖火壁爐與聖誕長襪 -->
+                    <rect x="116" y="74" width="88" height="78" rx="3" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
+                    <rect x="108" y="66" width="104" height="10" rx="4" fill="#fde68a"/>
+                    <!-- 壁爐柴火與跳動火焰 -->
+                    <path d="M134 152 V114 A26 24 0 0 1 186 114 V152 Z" fill="#1c1917"/>
+                    <path d="M160 106 C172 120 174 138 160 146 C146 138 148 120 160 106 Z" fill="#f97316">
+                        <animate attributeName="opacity" values="0.85;1;0.85" dur="1.2s" repeatCount="indefinite"/>
+                    </path>
+                    <path d="M160 118 C167 127 167 139 160 145 C153 139 153 127 160 118 Z" fill="#fde047"/>
+                    <!-- 壁爐掛飾松葉與 3 隻聖誕襪 -->
+                    <path d="M114 76 Q138 86 160 76 Q182 86 206 76" stroke="#15803d" stroke-width="5" stroke-linecap="round" fill="none"/>
+                    <path d="M128 78 V94 Q128 100 136 100" stroke="#ef4444" stroke-width="7" stroke-linecap="round" fill="none"/>
+                    <rect x="123" y="75" width="10" height="4" rx="2" fill="#fff"/>
+                    <path d="M188 78 V94 Q188 100 196 100" stroke="#22c55e" stroke-width="7" stroke-linecap="round" fill="none"/>
+                    <rect x="183" y="75" width="10" height="4" rx="2" fill="#fff"/>
+
+                    <!-- 左側：璀璨華麗聖誕樹與禮物山 -->
+                    <rect x="52" y="142" width="14" height="18" rx="2" fill="#451a03"/>
+                    <polygon points="59,34 26,80 92,80" fill="#15803d"/>
+                    <polygon points="59,58 18,112 100,112" fill="#166534"/>
+                    <polygon points="59,86 10,144 108,144" fill="#14532d"/>
+                    <path d="M36 72 Q59 84 82 70 M26 104 Q59 118 90 102 M18 136 Q59 150 98 132" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+                    <polygon points="59,16 63,26 74,27 66,34 68,44 59,38 50,44 52,34 44,27 55,26" fill="#fde047"/>
+                    <circle cx="46" cy="66" r="4" fill="#ef4444"/>
+                    <circle cx="74" cy="92" r="4.5" fill="#38bdf8"/>
+                    <circle cx="42" cy="98" r="4" fill="#fde047"/>
+                    <circle cx="78" cy="124" r="4.5" fill="#f43f5e"/>
+                    <circle cx="38" cy="126" r="4.2" fill="#a855f7"/>
+
+                    <!-- 主角：笑容滿面的卡通聖誕老人 -->
+                    <!-- 背後的滿滿禮物袋 -->
+                    <circle cx="176" cy="146" r="20" fill="#b45309"/>
+                    <!-- 紅大衣身體與金扣皮帶 -->
+                    <ellipse cx="144" cy="154" rx="25" ry="26" fill="#dc2626"/>
+                    <rect x="139" y="128" width="10" height="50" fill="#ffffff"/>
+                    <rect x="120" y="152" width="48" height="7" rx="2" fill="#1c1917"/>
+                    <rect x="138" y="150" width="12" height="11" rx="2" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+                    <!-- 揮手打招呼 -->
+                    <path d="M120 142 L106 126" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="104" cy="123" r="5.5" fill="#ffffff"/>
+                    <!-- 臉龐、蓬鬆白鬍子與聖誕帽 -->
+                    <circle cx="144" cy="112" r="16" fill="#fed7aa"/>
+                    <path d="M126 116 Q126 140 144 142 Q162 140 162 116 Q153 122 144 120 Q135 122 126 116 Z" fill="#ffffff"/>
+                    <circle cx="138" cy="108" r="2.2" fill="#1e293b"/>
+                    <circle cx="150" cy="108" r="2.2" fill="#1e293b"/>
+                    <circle cx="133" cy="113" r="3" fill="#fb7185" opacity="0.65"/>
+                    <circle cx="155" cy="113" r="3" fill="#fb7185" opacity="0.65"/>
+                    <circle cx="144" cy="113" r="3.5" fill="#ef4444"/>
+                    <path d="M126 102 Q144 76 168 102 Z" fill="#dc2626"/>
+                    <rect x="124" y="99" width="40" height="7" rx="3.5" fill="#ffffff"/>
+                    <circle cx="170" cy="98" r="5.5" fill="#ffffff"/>
+
+                    <!-- 右側好拍檔：紅鼻馴鹿魯道夫 -->
+                    <ellipse cx="246" cy="156" rx="22" ry="15" fill="#92400e"/>
+                    <circle cx="228" cy="130" r="15" fill="#b45309"/>
+                    <ellipse cx="224" cy="135" rx="10" ry="7" fill="#fde68a"/>
+                    <!-- 發光紅鼻子 -->
+                    <circle cx="218" cy="133" r="4.8" fill="#ef4444">
+                        <animate attributeName="r" values="4.4;5.6;4.4" dur="1.4s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="228" cy="126" r="2.2" fill="#1e293b"/>
+                    <!-- 鹿角與金色鈴鐺頸圈 -->
+                    <path d="M222 116 L216 100 M218 106 L211 104 M234 116 L242 100 M239 106 L246 104" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M220 144 Q232 150 242 143" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="231" cy="148" r="4" fill="#fbbf24"/>
+                    <line x1="232" y1="168" x2="230" y2="184" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="258" y1="168" x2="260" y2="184" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+
+                    <!-- 前景繽紛禮物盒 -->
+                    <rect x="44" y="152" width="28" height="26" rx="3" fill="#dc2626"/>
+                    <rect x="56" y="152" width="4" height="26" fill="#fde047"/>
+                    <rect x="44" y="163" width="28" height="4" fill="#fde047"/>
+                    <rect x="78" y="158" width="24" height="20" rx="3" fill="#0284c7"/>
+                    <rect x="88" y="158" width="4" height="20" fill="#fef08a"/>
+                    <rect x="276" y="154" width="26" height="24" rx="3" fill="#16a34a"/>
+                    <rect x="287" y="154" width="4" height="24" fill="#fde047"/>
+                    <rect x="276" y="164" width="26" height="4" fill="#fde047"/>
+                </g>
+                <rect x="4" y="4" width="312" height="192" rx="18" stroke="#fbbf24" stroke-width="3" stroke-opacity="0.75"/>
+            </svg>`;
+        }
+
+        /**
+         * ============================================================================
+         * 5. 主題與聖誕背景套用邏輯
+         * ============================================================================
+         */
+        function applyBackground(bgKey) {
+            const bgObj = BACKGROUNDS[bgKey] || BACKGROUNDS.crimson;
+            state.bg = bgObj.id;
+
+            const root = document.documentElement;
+            root.style.setProperty('--theme-bg-from', bgObj.bgFrom);
+            root.style.setProperty('--theme-bg-via', bgObj.bgVia);
+            root.style.setProperty('--theme-bg-to', bgObj.bgTo);
+            root.style.setProperty('--theme-envelope-main', bgObj.envelopeMain);
+            root.style.setProperty('--theme-envelope-flap', bgObj.envelopeFlap);
+            root.style.setProperty('--theme-envelope-pocket', bgObj.envelopePocket);
+
+            // 更新全螢幕極光光暈色彩與透明度
+            const auroraEl = document.getElementById('bgAuroraLayer');
+            if (auroraEl) {
+                auroraEl.style.background = bgObj.auroraGrad;
+                auroraEl.style.setProperty('--aurora-opacity', bgObj.auroraOpacity);
+            }
+
+            // 更新 6 款背景按鈕選取狀態
+            document.querySelectorAll('.bg-scene-btn').forEach(btn => {
+                const isMatch = btn.dataset.bg === bgObj.id;
+                const check = btn.querySelector('.bg-check');
+                if (isMatch) {
+                    btn.classList.add('border-amber-400', 'shadow-md');
+                    btn.classList.remove('border-white/15');
+                    if (check) check.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('border-amber-400', 'shadow-md');
+                    btn.classList.add('border-white/15');
+                    if (check) check.classList.add('hidden');
+                }
+            });
+        }
+
+        function applyTheme(themeKey, syncBgIfAuto = false) {
+            const theme = THEMES[themeKey] || THEMES.classic;
+            state.theme = theme.id;
+
+            if (syncBgIfAuto && !state.customBgSelected) {
+                applyBackground(theme.defaultBg);
+            } else {
+                applyBackground(state.bg);
+            }
+
+            const root = document.documentElement;
+            root.style.setProperty('--theme-card-bg', theme.cardPaperBg);
+
+            // 更新 3 款卡通主題按鈕選取視覺
+            document.querySelectorAll('.theme-card-btn').forEach(btn => {
+                const isMatch = btn.dataset.theme === theme.id;
+                const check = btn.querySelector('.theme-check');
+                if (isMatch) {
+                    btn.classList.add('border-amber-400', 'shadow-lg');
+                    btn.classList.remove('border-white/15');
+                    check.classList.remove('hidden');
+                    check.classList.add('flex');
+                } else {
+                    btn.classList.remove('border-amber-400', 'shadow-lg');
+                    btn.classList.add('border-white/15');
+                    check.classList.add('hidden');
+                    check.classList.remove('flex');
+                }
+            });
+
+            // 更新卡片內部色彩與豐富全景卡通 SVG
+            const innerBody = document.getElementById('cardInnerBody');
+            const heading = document.getElementById('cardMainHeading');
+            const subtitle = document.getElementById('cardThemeSubtitle');
+            const illus = document.getElementById('interactiveIllustration');
+
+            if (innerBody) innerBody.style.backgroundColor = theme.cardPaperBg;
+            if (heading) {
+                heading.textContent = theme.heading;
+                heading.style.color = theme.cardHeadingColor;
+            }
+            if (subtitle) subtitle.textContent = theme.subtitle;
+            if (illus) illus.innerHTML = getThemeSVG(theme.id);
+        }
+
+        // Toast 提示訊息輔助函數 (取代 alert)
+        let toastTimeout = null;
+        function showToast(message, iconClass = 'fa-solid fa-circle-check text-emerald-400') {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            iconEl.className = iconClass + ' text-base';
+
+            box.classList.remove('opacity-0', 'translate-y-4');
+            box.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        /**
+         * ============================================================================
+         * 6. 產生專屬分享 URL 與 WhatsApp 文案組合
+         * ============================================================================
+         */
+        function buildShareUrl() {
+            const params = new URLSearchParams();
+            params.set('to', state.to);
+            params.set('from', state.from);
+            params.set('msg', state.msg);
+            params.set('theme', state.theme);
+            params.set('bg', state.bg);
+
+            try {
+                if (
+                    (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                    window.location.origin &&
+                    window.location.origin !== 'null'
+                ) {
+                    const cleanUrl = window.location.origin + window.location.pathname;
+                    return `${cleanUrl}?${params.toString()}`;
+                }
+            } catch (err) {
+                // 忽略沙盒環境網址存取限制
+            }
+
+            // 若處於 blob: 或特殊預覽沙盒環境，安全移除 blob: 前綴以避免分享連結格式錯誤
+            const rawBase = window.location.href.split('?')[0].split('#')[0].replace(/^blob:/, '');
+            if (rawBase.startsWith('http')) {
+                return `${rawBase}?${params.toString()}`;
+            }
+            return `?${params.toString()}`;
+        }
+
+        function buildWhatsAppMessage() {
+            const shareUrl = buildShareUrl();
+            const previewSnippet = state.msg.length > 48 ? state.msg.slice(0, 48) + '...' : state.msg;
+            return `🎄✨ *致 ${state.to}：*\n\n*${state.from}* 親手為你準備了一張「專屬動態聖誕卡」🎁\n\n💌 _「${previewSnippet}」_\n\n👇 點擊下方連結，輕觸火漆印章拆開信封（記得開聲聽聖誕八音盒🎵）：\n${shareUrl}`;
+        }
+
+        function updateShareControls() {
+            const waText = buildWhatsAppMessage();
+            const waHref = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            const waBtn = document.getElementById('whatsappShareBtn');
+            const waBtnToName = document.getElementById('waBtnToName');
+
+            waBtn.href = waHref;
+            waBtnToName.textContent = state.to;
+        }
+
+        /**
+         * ============================================================================
+         * 7. 渲染信封與卡片內容、拆信封動畫流程
+         * ============================================================================
+         */
+        function renderCardContent() {
+            applyTheme(state.theme);
+
+            // 更新信封收件人顯示
+            document.getElementById('envelopeRecipientLabel').textContent = `致：${state.to}`;
+            document.getElementById('envelopeInnerTo').textContent = `致：${state.to}`;
+
+            // 更新卡片內頁文字
+            document.getElementById('cardToDisplay').textContent = state.to;
+            document.getElementById('cardMsgDisplay').textContent = state.msg;
+            document.getElementById('cardFromDisplay').textContent = state.from;
+
+            const now = new Date();
+            const year = now.getFullYear();
+            document.getElementById('cardDateDisplay').textContent = `${year} 聖誕佳節・冬日祝福`;
+
+            // 區分「收件人專屬開啟模式」與「寄件人預覽分享模式」標題及底部面板
+            const modeBadge = document.getElementById('modeBadge');
+            const stageTitle = document.getElementById('stageTitle');
+            const senderSharePanel = document.getElementById('senderSharePanel');
+            const recipientFooterPanel = document.getElementById('recipientFooterPanel');
+
+            if (state.isRecipientMode) {
+                modeBadge.innerHTML = `<i class="fa-solid fa-gift"></i> 來自 ${escapeHtml(state.from)} 的聖誕心意`;
+                stageTitle.textContent = `${state.from} 送了一張專屬動態聖誕卡給你，點擊拆開 ✨`;
+                senderSharePanel.classList.add('hidden');
+                recipientFooterPanel.classList.remove('hidden');
+            } else {
+                modeBadge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> 動態聖誕卡已生成`;
+                stageTitle.textContent = `點擊火漆印章預覽拆信特效，或直接傳送給 ${state.to} ✨`;
+                senderSharePanel.classList.remove('hidden');
+                recipientFooterPanel.classList.add('hidden');
+                updateShareControls();
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // 重設為未拆開的立體信封狀態
+        function showClosedEnvelope() {
+            state.isEnvelopeOpened = false;
+            const envelopeStage = document.getElementById('envelopeStage');
+            const envelopeBox = document.getElementById('envelopeBox');
+            const openedContainer = document.getElementById('openedCardContainer');
+            const stageHeader = document.getElementById('stageHeader');
+
+            envelopeBox.classList.remove('is-opening');
+            openedContainer.classList.add('hidden');
+            envelopeStage.classList.remove('hidden');
+            stageHeader.classList.remove('hidden');
+        }
+
+        // 執行儀式感拆信封動畫
+        function triggerOpenEnvelope(fxInstance) {
+            if (state.isEnvelopeOpened) return;
+            state.isEnvelopeOpened = true;
+
+            const envelopeBox = document.getElementById('envelopeBox');
+            const envelopeStage = document.getElementById('envelopeStage');
+            const openedContainer = document.getElementById('openedCardContainer');
+            const stageHeader = document.getElementById('stageHeader');
+
+            // 啟動音效（若用家未主動靜音，確保八音盒與魔法風鈴響起）
+            musicBox.playSparkleChime();
+            if (!musicBox.isPlaying && !musicBox.userMuted) {
+                musicBox.start();
+            }
+
+            // 取得火漆印章螢幕座標發射煙火粒子
+            const rect = envelopeBox.getBoundingClientRect();
+            fxInstance.burstFireworks(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+            // 觸發 CSS 3D 翻蓋與卡片抽出動畫
+            envelopeBox.classList.add('is-opening');
+
+            setTimeout(() => {
+                envelopeStage.classList.add('hidden');
+                if (state.isRecipientMode) {
+                    stageHeader.classList.add('hidden');
+                } else {
+                    document.getElementById('stageTitle').textContent = `致 ${state.to} 的專屬聖誕卡 ✨`;
+                }
+                openedContainer.classList.remove('hidden');
+                fxInstance.burstFireworks(window.innerWidth / 2, Math.min(280, window.innerHeight * 0.35));
+            }, 900);
+        }
+
+        /**
+         * ============================================================================
+         * 8. 高解析度精美聖誕卡 PNG 繪製引擎 (供下載與系統原生分享至 WhatsApp)
+         * ============================================================================
+         */
+        async function generateHighResCardBlob() {
+            const canvas = document.getElementById('exportCardCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;   // 1080
+            const H = canvas.height;  // 1440
+            const theme = THEMES[state.theme] || THEMES.classic;
+            const bgScene = BACKGROUNDS[state.bg] || BACKGROUNDS[theme.defaultBg] || BACKGROUNDS.crimson;
+
+            // 1. 繪製所選聖誕背景主題漸層外框與雪鎮星光
+            const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, bgScene.exportGrad[0]);
+            bgGrad.addColorStop(0.5, bgScene.exportGrad[1]);
+            bgGrad.addColorStop(1, bgScene.exportGrad[2]);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 外框雪花星點裝飾
+            for (let i = 0; i < 110; i++) {
+                const x = (Math.sin(i * 78.233) * 0.5 + 0.5) * W;
+                const y = (Math.cos(i * 45.164) * 0.5 + 0.5) * H;
+                const r = (i % 4) + 2;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.14 + (i % 5) * 0.09})`;
+                ctx.fill();
+            }
+
+            // 2. 繪製金色外框與米白內頁紙張
+            const pad = 76;
+            roundRect(ctx, pad - 10, pad - 10, W - (pad - 10) * 2, H - (pad - 10) * 2, 44);
+            const goldGrad = ctx.createLinearGradient(0, pad, W, H - pad);
+            goldGrad.addColorStop(0, '#fde047');
+            goldGrad.addColorStop(0.5, '#d97706');
+            goldGrad.addColorStop(1, '#fef08a');
+            ctx.fillStyle = goldGrad;
+            ctx.fill();
+
+            roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 36);
+            ctx.fillStyle = theme.cardPaperBg;
+            ctx.fill();
+
+            // 內頁古典雙細線框
+            roundRect(ctx, pad + 26, pad + 26, W - (pad + 26) * 2, H - (pad + 26) * 2, 24);
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.42)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 3. 標題區
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'italic 600 26px "Playfair Display", Georgia, serif';
+            ctx.fillText(theme.subtitle.toUpperCase(), W / 2, 175);
+
+            ctx.fillStyle = theme.cardHeadingColor;
+            ctx.font = '900 68px "Noto Serif TC", serif';
+            ctx.fillText(theme.heading, W / 2, 258);
+
+            // 4. 將全景豐富卡通 SVG 插畫 (16:10 比例) 轉繪到 Canvas 中央
+            try {
+                const svgString = getThemeSVG(theme.id);
+                const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+                const img = await loadImage(svgUrl);
+                ctx.drawImage(img, W / 2 - 232, 286, 464, 290);
+            } catch (err) {
+                ctx.fillStyle = '#f59e0b';
+                ctx.font = '120px sans-serif';
+                ctx.fillText('🎅🎄🦌', W / 2, 460);
+            }
+
+            // 分隔金線
+            ctx.beginPath();
+            ctx.moveTo(180, 610);
+            ctx.lineTo(W - 180, 610);
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 5. 收件人上款
+            ctx.textAlign = 'left';
+            ctx.fillStyle = theme.cardHeadingColor;
+            ctx.font = '700 46px "Noto Serif TC", serif';
+            ctx.fillText(`致 ${state.to}：`, 155, 688);
+
+            // 6. 多行自動換行祝福內文
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 38px "Noto Serif TC", "Noto Sans TC", sans-serif';
+            drawWrappedText(ctx, state.msg, 155, 768, W - 310, 62, 6);
+
+            // 7. 寄件人下款與年份
+            ctx.textAlign = 'right';
+            ctx.fillStyle = theme.cardHeadingColor;
+            ctx.font = '700 44px "Noto Serif TC", serif';
+            ctx.fillText(`${state.from} 敬賀 ✨`, W - 155, 1215);
+
+            const year = new Date().getFullYear();
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 28px "Noto Serif TC", sans-serif';
+            ctx.fillText(`${year} 聖誕佳節・Merry Christmas`, W - 155, 1265);
+
+            // 底部精緻浮水印提示
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(180, 83, 9, 0.65)';
+            ctx.font = '500 22px "Noto Sans TC", sans-serif';
+            ctx.fillText('✦ 冬日星願專屬聖誕賀卡 ✦', W / 2, 1328);
+
+            return new Promise((resolve) => {
+                canvas.toBlob((blob) => resolve(blob), 'image/png', 1.0);
+            });
+        }
+
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        function loadImage(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        // 支援中英文與換行符號的 Canvas 文字自動斷行繪製
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+            const paragraphs = text.split('\n');
+            let currentY = y;
+            let linesDrawn = 0;
+
+            for (const para of paragraphs) {
+                let line = '';
+                for (let i = 0; i < para.length; i++) {
+                    const testLine = line + para[i];
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && line.length > 0) {
+                        ctx.fillText(line, x, currentY);
+                        line = para[i];
+                        currentY += lineHeight;
+                        linesDrawn++;
+                        if (linesDrawn >= maxLines) return;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line, x, currentY);
+                currentY += lineHeight;
+                linesDrawn++;
+                if (linesDrawn >= maxLines) return;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 9. 卡片內頁插畫點擊彩蛋特效
+         * ============================================================================
+         */
+        function triggerIllustrationEasterEgg(e, fxInstance) {
+            const illus = document.getElementById('interactiveIllustration');
+            illus.classList.remove('animate-jiggle');
+            void illus.offsetWidth; // 觸發重繪
+            illus.classList.add('animate-jiggle');
+
+            musicBox.playSparkleChime();
+
+            const rect = illus.getBoundingClientRect();
+            const cx = e.clientX || (rect.left + rect.width / 2);
+            const cy = e.clientY || (rect.top + rect.height / 2);
+
+            fxInstance.spawnTrail(cx, cy, 18);
+
+            const theme = THEMES[state.theme] || THEMES.classic;
+            const emojis = theme.easterEmojis;
+
+            // 噴出 7 個節日驚喜小圖示
+            for (let i = 0; i < 7; i++) {
+                const span = document.createElement('span');
+                span.className = 'easter-pop';
+                span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const tx = (Math.random() - 0.5) * 180 + 'px';
+                const ty = -(Math.random() * 130 + 45) + 'px';
+                const rot = (Math.random() - 0.5) * 90 + 'deg';
+                span.style.left = cx + 'px';
+                span.style.top = cy + 'px';
+                span.style.setProperty('--tx', tx);
+                span.style.setProperty('--ty', ty);
+                span.style.setProperty('--rot', rot);
+                document.body.appendChild(span);
+                setTimeout(() => span.remove(), 1250);
+            }
+
+            state.easterClickCount++;
+            const blessings = [
+                '🎁 叮咚！收到一份隱藏聖誕好運！',
+                '🌟 星光祝福：新一年事事順景、笑口常開！',
+                '🦌 聖誕馴鹿悄悄把平安與健康送到你身邊！',
+                '🍪 甜蜜驚喜：所有願望都會實現！'
+            ];
+            showToast(blessings[(state.easterClickCount - 1) % blessings.length], 'fa-solid fa-wand-magic-sparkles text-amber-300');
+        }
+
+        /**
+         * ============================================================================
+         * 10. 剪貼簿複製（兼容 iFrame 與各平台）
+         * ============================================================================
+         */
+        function copyTextSafe(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.top = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
+            }
+            document.body.removeChild(textarea);
+            return ok;
+        }
+
+        /**
+         * ============================================================================
+         * 11. 初始化與事件綁定
+         * ============================================================================
+         */
+        window.onload = function () {
+            // 啟動背景飄雪與冰晶星塵動畫
+            const fx = new FestiveCanvasFX('fxCanvas');
+            fx.animate();
+
+            // 預設開啟聖誕八音盒音樂
+            musicBox.enableDefaultAutoPlay();
+
+            // DOM 元素參照
+            const creatorSection = document.getElementById('creatorSection');
+            const cardExperienceSection = document.getElementById('cardExperienceSection');
+            const cardForm = document.getElementById('cardForm');
+            const toInput = document.getElementById('toInput');
+            const fromInput = document.getElementById('fromInput');
+            const msgInput = document.getElementById('msgInput');
+            const charCount = document.getElementById('charCount');
+            const toError = document.getElementById('toError');
+            const fromError = document.getElementById('fromError');
+
+            // 即時更新聖誕祝福語字數統計
+            function updateCharCounter() {
+                if (!msgInput || !charCount) return;
+                charCount.textContent = `${msgInput.value.length} / 200 字`;
+            }
+
+            msgInput.addEventListener('input', updateCharCounter);
+            updateCharCounter();
+
+            // 3 款卡通插畫主題切換點擊
+            document.querySelectorAll('.theme-card-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyTheme(btn.dataset.theme, true);
+                });
+            });
+
+            // 6 款聖誕背景場景切換點擊
+            document.querySelectorAll('.bg-scene-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.customBgSelected = true;
+                    applyBackground(btn.dataset.bg);
+                });
+            });
+
+            // 預設祝福語一鍵套用
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.preset, 10);
+                    if (PRESET_MESSAGES[idx]) {
+                        msgInput.value = PRESET_MESSAGES[idx];
+                        updateCharCounter();
+                        showToast('已套用精選聖誕祝福語 ✨', 'fa-solid fa-feather-pointed text-amber-300');
+                    }
+                });
+            });
+
+            // 右上角八音盒按鈕
+            document.getElementById('audioToggleBtn').addEventListener('click', () => {
+                musicBox.toggle();
+            });
+
+            // 點擊左上角品牌返回製作模式
+            document.getElementById('brandLogoBtn').addEventListener('click', () => {
+                switchToCreatorMode(false);
+            });
+
+            // 表單提交：生成專屬動態聖誕卡
+            cardForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const toVal = toInput.value.trim();
+                const fromVal = fromInput.value.trim();
+                const msgVal = msgInput.value.trim() || PRESET_MESSAGES[0];
+
+                let hasError = false;
+                if (!toVal) {
+                    toError.classList.remove('hidden');
+                    toInput.classList.add('border-rose-400');
+                    hasError = true;
+                } else {
+                    toError.classList.add('hidden');
+                    toInput.classList.remove('border-rose-400');
+                }
+
+                if (!fromVal) {
+                    fromError.classList.remove('hidden');
+                    fromInput.classList.add('border-rose-400');
+                    hasError = true;
+                } else {
+                    fromError.classList.add('hidden');
+                    fromInput.classList.remove('border-rose-400');
+                }
+
+                if (hasError) {
+                    showToast('請先填寫收件人與你的名稱 🎄', 'fa-solid fa-circle-exclamation text-rose-400');
+                    return;
+                }
+
+                state.to = toVal;
+                state.from = fromVal;
+                state.msg = msgVal;
+                state.isRecipientMode = false;
+
+                // 切換至互動信封與分享介面
+                creatorSection.classList.add('hidden');
+                cardExperienceSection.classList.remove('hidden');
+                cardExperienceSection.classList.add('flex');
+
+                renderCardContent();
+                showClosedEnvelope();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                musicBox.playSparkleChime();
+            });
+
+            // 輸入時自動清除錯誤紅框
+            toInput.addEventListener('input', () => {
+                toError.classList.add('hidden');
+                toInput.classList.remove('border-rose-400');
+            });
+            fromInput.addEventListener('input', () => {
+                fromError.classList.add('hidden');
+                fromInput.classList.remove('border-rose-400');
+            });
+
+            // 點擊信封或火漆印章觸發拆信動畫
+            const envelopeBox = document.getElementById('envelopeBox');
+            envelopeBox.addEventListener('click', () => triggerOpenEnvelope(fx));
+            envelopeBox.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerOpenEnvelope(fx);
+                }
+            });
+
+            // 卡片內頁插畫彩蛋互動
+            const illusEl = document.getElementById('interactiveIllustration');
+            illusEl.addEventListener('click', (e) => triggerIllustrationEasterEgg(e, fx));
+            illusEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerIllustrationEasterEgg(e, fx);
+                }
+            });
+
+            // 複製祝福訊息及連結
+            document.getElementById('copyLinkBtn').addEventListener('click', () => {
+                const fullMsg = buildWhatsAppMessage();
+                const ok = copyTextSafe(fullMsg);
+                if (ok) {
+                    showToast('已複製聖誕祝福訊息及專屬連結！可貼上至 WhatsApp 🎄');
+                } else {
+                    showToast('複製失敗，請直接點擊綠色 WhatsApp 按鈕傳送', 'fa-solid fa-circle-info text-amber-300');
+                }
+            });
+
+            // 下載高解析度聖誕卡 PNG 圖片
+            document.getElementById('downloadImgBtn').addEventListener('click', async () => {
+                showToast('正在為你繪製高畫質聖誕卡圖片...', 'fa-solid fa-paintbrush text-amber-300');
+                try {
+                    const blob = await generateHighResCardBlob();
+                    if (!blob) throw new Error('Blob generation failed');
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `聖誕卡_致${state.to}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                    showToast('聖誕卡圖片已下載！可直接傳送給朋友 🖼️');
+                } catch (err) {
+                    console.error(err);
+                    showToast('圖片產生失敗，請重試', 'fa-solid fa-circle-exclamation text-rose-400');
+                }
+            });
+
+            // 系統原生分享聖誕卡圖片 (手機支援直接選取 WhatsApp 傳送圖片 + 文字)
+            document.getElementById('nativeShareImgBtn').addEventListener('click', async () => {
+                try {
+                    showToast('正在準備聖誕卡圖片分享...', 'fa-solid fa-spinner fa-spin text-amber-300');
+                    const blob = await generateHighResCardBlob();
+                    const file = new File([blob], `ChristmasCard_${state.to}.png`, { type: 'image/png' });
+                    const shareData = {
+                        title: `致 ${state.to} 的專屬聖誕卡`,
+                        text: buildWhatsAppMessage(),
+                        files: [file]
+                    };
+
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share(shareData);
+                        showToast('分享選單已開啟 ✨');
+                    } else if (navigator.share) {
+                        await navigator.share({
+                            title: `致 ${state.to} 的專屬聖誕卡`,
+                            text: buildWhatsAppMessage(),
+                            url: buildShareUrl()
+                        });
+                    } else {
+                        // 桌面瀏覽器不支援原生檔案分享時，自動下載圖片並提示
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `聖誕卡_致${state.to}.png`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 5000);
+                        showToast('已為你下載聖誕卡圖片，可直接拖曳至 WhatsApp 傳送 🖼️');
+                    }
+                } catch (err) {
+                    if (err && err.name !== 'AbortError') {
+                        showToast('可改用「下載聖誕卡圖片」或點擊綠色 WhatsApp 按鈕分享', 'fa-solid fa-circle-info text-amber-300');
+                    }
+                }
+            });
+
+            // 預覽收件人拆信視角（重播信封動畫）
+            document.getElementById('replayEnvelopeBtn').addEventListener('click', () => {
+                showClosedEnvelope();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            document.getElementById('recipientReplayBtn').addEventListener('click', () => {
+                showClosedEnvelope();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // 返回修改 / 再寫一張
+            function switchToCreatorMode(clearInputs = false) {
+                state.isRecipientMode = false;
+                // 僅在標準 http/https 協定且帶有查詢參數時清除網址參數，並以 try/catch 兼容 blob: 預覽沙盒
+                if (
+                    (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                    window.location.search &&
+                    window.history &&
+                    typeof window.history.replaceState === 'function'
+                ) {
+                    try {
+                        const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
+                        window.history.replaceState({}, document.title, cleanUrl);
+                    } catch (err) {
+                        // 忽略沙盒或跨協定預覽環境的 History API 安全性限制
+                    }
+                }
+                if (clearInputs) {
+                    toInput.value = '';
+                    fromInput.value = '';
+                    msgInput.value = PRESET_MESSAGES[0];
+                    updateCharCounter();
+                }
+                cardExperienceSection.classList.add('hidden');
+                cardExperienceSection.classList.remove('flex');
+                creatorSection.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.getElementById('editCardBtn').addEventListener('click', () => {
+                switchToCreatorMode(false);
+            });
+
+            // 收件人點擊「我也要製作一張聖誕卡送給朋友」
+            document.getElementById('makeMyOwnBtn').addEventListener('click', () => {
+                switchToCreatorMode(true);
+            });
+
+            // =========================================================
+            // 啟動檢查：自動偵測網址是否帶有 ?to=...&from=... 參數
+            // =========================================================
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramTo = urlParams.get('to');
+            const paramFrom = urlParams.get('from');
+            const paramMsg = urlParams.get('msg');
+            const paramTheme = urlParams.get('theme');
+            const paramBg = urlParams.get('bg');
+
+            if (paramTo && paramFrom) {
+                state.to = paramTo.trim().slice(0, 30);
+                state.from = paramFrom.trim().slice(0, 30);
+                state.msg = (paramMsg && paramMsg.trim()) ? paramMsg.trim().slice(0, 260) : PRESET_MESSAGES[0];
+                state.theme = (paramTheme && THEMES[paramTheme]) ? paramTheme : 'classic';
+                state.bg = (paramBg && BACKGROUNDS[paramBg]) ? paramBg : THEMES[state.theme].defaultBg;
+                state.customBgSelected = Boolean(paramBg && BACKGROUNDS[paramBg]);
+                state.isRecipientMode = true;
+
+                // 同步回填表單以便需要時使用
+                toInput.value = state.to;
+                fromInput.value = state.from;
+                msgInput.value = state.msg;
+                updateCharCounter();
+
+                // 直接進入全螢幕收件人拆信體驗
+                creatorSection.classList.add('hidden');
+                cardExperienceSection.classList.remove('hidden');
+                cardExperienceSection.classList.add('flex');
+                renderCardContent();
+                showClosedEnvelope();
+            } else {
+                applyTheme('classic', true);
+            }
+        };
+    </script>
+</body>
+</html>
