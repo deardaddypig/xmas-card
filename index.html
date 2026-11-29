@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>✨ 2026 聖誕卡產生器 | 傳遞冬日溫暖祝福</title>
+    <title>✨ 2026 聖誕卡小工具 | Whatsapp傳遞冬日溫暖祝福</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入繁體中文優雅字型 Noto Serif TC 與 Noto Sans TC -->
@@ -426,12 +426,12 @@
                 </div>
             </div>
 
-            <!-- 右上角八音盒音效開關 -->
+            <!-- 右上角音樂盒音效開關 -->
             <button id="audioToggleBtn" type="button"
                 class="glass-panel px-3.5 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium text-amber-100 hover:bg-white/20 active:scale-95 transition-all shadow-md"
                 aria-label="切換聖誕音樂">
                 <i id="audioIcon" class="fa-solid fa-music text-amber-300 animate-bounce"></i>
-                <span id="audioStatusText">八音盒播放中</span>
+                <span id="audioStatusText">音樂盒播放中</span>
             </button>
         </div>
     </header>
@@ -445,13 +445,13 @@
         <section id="creatorSection" class="w-full transition-all duration-500">
             <div class="text-center mb-6">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-2">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> 免費製作・WhatsApp 即時傳心意・由輕鬆誠全力支援
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 免費製作・WhatsApp 即時傳心意・由 輕鬆誠 全力支援
                 </span>
                 <h2 class="font-serif-tc text-2xl sm:text-3xl font-bold tracking-wide text-white drop-shadow">
-                    親手挑選一張<span class="gold-gradient-text">專屬動態聖誕卡</span>
+                    親手挑選一張<span class="gold-gradient-text">專屬聖誕卡</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-white/75 mt-1.5">
-                    填寫名字與祝福，對方點擊連結即可體驗 3D 火漆拆信與八音盒驚喜 ✨
+                    填寫名字與祝福，對方點擊連結即可體驗 3D 火漆拆信與音樂盒驚喜 ✨
                 </p>
             </div>
 
@@ -473,7 +473,7 @@
                             <i class="fa-solid fa-signature text-amber-300 mr-1"></i> 你的名稱（寄件人） <span class="text-rose-300">*</span>
                         </label>
                         <input id="fromInput" type="text" maxlength="24" required
-                            placeholder="例如：小悦"
+                            placeholder="例如：靚仔"
                             class="w-full rounded-xl bg-black/30 border border-white/25 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition select-text">
                         <p id="fromError" class="hidden text-xs text-rose-300 mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>請輸入你的名稱</p>
                     </div>
@@ -685,7 +685,7 @@
                 </div>
 
                 <p class="mt-7 text-xs sm:text-sm text-amber-200/90 flex items-center gap-2 animate-pulse">
-                    <i class="fa-solid fa-hand-pointer"></i> 輕觸火漆印章開啟祝福與八音盒旋律
+                    <i class="fa-solid fa-hand-pointer"></i> 輕觸火漆印章開啟祝福與音樂盒旋律
                 </p>
             </div>
 
@@ -816,8 +816,8 @@
                             <i class="fa-solid fa-pen-to-square"></i> 返回修改 / 再寫一張
                         </button>
                     </div>
-                    <br><p class="text-xs text-white/75 mt-0.5">
-<center>✨ Powered by Shing ✨
+                    <br><p class="font-serif-tc font-bold text-base sm:text-lg tracking-wide gold-gradient-text leading-tight">
+<center>✨ 由輕鬆誠全力支援 ✨
 <BR><a href="https://www.relaxshing.com" target="_blank" rel="relaxshing.com">歡迎前來本人專頁 www.relaxshing.com </a>
 </p>
                 </div>
@@ -978,7 +978,7 @@
 
         const PRESET_MESSAGES = [
             "願這閃爍溫暖的聖誕季節，為你帶來滿滿的平安、喜樂與笑聲！祝聖誕快樂，新的一年心想事成 ✨🎄",
-            "叮叮噹！聖誕老人說今年表現最好的朋友，可以獲得「狂吃聖誕大餐都唔會肥」特別魔法！祝你聖誕大快樂 🎅🍗🍰",
+            "叮叮噹！聖誕老人話今年表現最好的朋友，可以獲得「狂吃聖誕大餐都唔會肥」特別魔法！祝你聖誕大快樂 🎅🍗🍰",
             "感謝這一年有你的陪伴與支持，讓平凡的日子都變得閃閃發光。在這溫馨的冬日，把最真摯的祝福送給你，聖誕快樂 💖🕯️",
             "願聖誕的燭光溫暖你的心房，把所有煩惱都留在今年，迎接充滿好運、健康與驚喜的新一年！Merry Christmas & Happy New Year 🌟🥂"
         ];
@@ -998,7 +998,7 @@
 
         /**
          * ============================================================================
-         * 2. Web Audio API 純程式碼聖誕八音盒合成器（預設開啟並支援無縫自動解鎖播放）
+         * 2. Web Audio API 純程式碼聖誕音樂盒合成器（預設開啟並支援無縫自動解鎖播放）
          * ============================================================================
          */
         class MusicBoxSynth {
@@ -1009,7 +1009,7 @@
                 this.timerId = null;
                 this.noteIndex = 0;
 
-                // 柔和八音盒旋律音符表 (頻率 Hz, 拍長秒數) - We Wish You a Merry Christmas + Jingle Bells
+                // 柔和音樂盒旋律音符表 (頻率 Hz, 拍長秒數) - We Wish You a Merry Christmas + Jingle Bells
                 this.melody = [
                     // We Wish You a Merry Christmas
                     [392.00, 0.42], [523.25, 0.42], [523.25, 0.22], [587.33, 0.22], [523.25, 0.22], [493.88, 0.22], [440.00, 0.42], [440.00, 0.42],
@@ -1043,7 +1043,7 @@
                 }
             }
 
-            // 網頁載入時預設啟動八音盒，並在首次輕觸畫面時自動解鎖瀏覽器音訊限制
+            // 網頁載入時預設啟動音樂盒，並在首次輕觸畫面時自動解鎖瀏覽器音訊限制
             enableDefaultAutoPlay() {
                 this.isPlaying = true;
                 this.userMuted = false;
@@ -1075,12 +1075,12 @@
                 });
             }
 
-            // 播放單顆八音盒金屬清脆撥片音色
+            // 播放單顆音樂盒金屬清脆撥片音色
             playMusicBoxNote(freq, duration) {
                 if (!this.ctx || this.ctx.state !== 'running') return;
                 const now = this.ctx.currentTime;
 
-                // 主音正弦波 + 高八度泛音營造水晶八音盒質感
+                // 主音正弦波 + 高八度泛音營造水晶音樂盒質感
                 const oscMain = this.ctx.createOscillator();
                 const oscOvertone = this.ctx.createOscillator();
                 const gainMain = this.ctx.createGain();
@@ -1179,10 +1179,10 @@
                 if (!icon || !text) return;
                 if (this.isPlaying) {
                     icon.className = 'fa-solid fa-music text-amber-300 animate-bounce';
-                    text.textContent = '八音盒播放中';
+                    text.textContent = '音樂盒播放中';
                 } else {
                     icon.className = 'fa-solid fa-volume-xmark text-amber-300/80';
-                    text.textContent = '開啟八音盒';
+                    text.textContent = '開啟音樂盒';
                 }
             }
         }
@@ -1854,7 +1854,7 @@
         function buildWhatsAppMessage() {
             const shareUrl = buildShareUrl();
             const previewSnippet = state.msg.length > 48 ? state.msg.slice(0, 48) + '...' : state.msg;
-            return `🎄✨ *致 ${state.to}：*\n\n*${state.from}* 親手為你準備了一張「專屬動態聖誕卡」🎁\n\n💌 _「${previewSnippet}」_\n\n👇 點擊下方連結，輕觸火漆印章拆開信封（記得開聲聽聖誕八音盒🎵）：\n${shareUrl}`;
+            return `🎄✨ *致 ${state.to}：*\n\n*${state.from}* 親手為你準備了一張「專屬聖誕卡」🎁\n\n💌 _「${previewSnippet}」_\n\n👇 點擊下方連結，輕觸火漆印章拆開信封（記得開聲聽聖誕音樂盒🎵）：\n${shareUrl}`;
         }
 
         function updateShareControls() {
@@ -1938,7 +1938,7 @@
             const openedContainer = document.getElementById('openedCardContainer');
             const stageHeader = document.getElementById('stageHeader');
 
-            // 啟動音效（若用家未主動靜音，確保八音盒與魔法風鈴響起）
+            // 啟動音效（若用家未主動靜音，確保音樂盒與魔法風鈴響起）
             musicBox.playSparkleChime();
             if (!musicBox.isPlaying && !musicBox.userMuted) {
                 musicBox.start();
@@ -2212,7 +2212,7 @@
             const fx = new FestiveCanvasFX('fxCanvas');
             fx.animate();
 
-            // 預設開啟聖誕八音盒音樂
+            // 預設開啟聖誕音樂盒音樂
             musicBox.enableDefaultAutoPlay();
 
             // DOM 元素參照
@@ -2262,7 +2262,7 @@
                 });
             });
 
-            // 右上角八音盒按鈕
+            // 右上角音樂盒按鈕
             document.getElementById('audioToggleBtn').addEventListener('click', () => {
                 musicBox.toggle();
             });
