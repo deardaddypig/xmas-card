@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>手繪聖誕卡・冬日祝福</title>
-    <!-- 社群分享預覽縮圖 (WhatsApp / Line / Discord / FB) 與手機桌面圖示 -->
+  <title>・冬日祝福聖誕卡</title>
+
+      <!-- 社群分享預覽縮圖 (WhatsApp / Line / Discord / FB) 與手機桌面圖示 -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="手繪聖誕卡・冬日祝福" />
-  <meta property="og:title" content="手繪聖誕卡・冬日祝福" />
+  <meta property="og:site_name" content="冬日祝福聖誕卡" />
+  <meta property="og:title" content="冬日祝福聖誕卡" />
   <meta property="og:description" content="由 輕鬆誠全力支援！" />
   <meta property="og:url" content="https://deardaddypig.github.io/xmas-card/" />
   <meta property="og:image" content="https://deardaddypig.github.io/xmas-card/cover.jpg" />
@@ -15,7 +16,8 @@
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="675" />
-  <meta property="og:image:alt" content="手繪聖誕卡・冬日祝福 遊戲封面" />
+  <meta property="og:image:alt" content="冬日祝福聖誕卡 遊戲封面" />
+  
   <!-- 引入 Google Fonts：霞鶩文楷、圓體、英文手寫字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -436,6 +438,62 @@
       transform: translateX(-50%) translateY(-64%) scale(1.04);
     }
 
+    /* 雙手從下方向上托捧信封與親手拆信動畫圖層 */
+    .cupping-hands-layer {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 124%;
+      height: 118%;
+      transform: translate(-50%, 0%);
+      z-index: 7;
+      pointer-events: none;
+      overflow: visible;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .cupping-hands-layer svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 10px rgba(74, 53, 37, 0.2));
+    }
+
+    .hand-left-cup,
+    .hand-right-cup {
+      transition: transform 0.65s cubic-bezier(0.34, 1.35, 0.64, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* 拆信動作一：雙手微微托起並往兩側撥開火漆印章與上蓋 */
+    .envelope-wrapper.flap-open .cupping-hands-layer {
+      transform: translate(-50%, -6%);
+    }
+    .envelope-wrapper.flap-open .hand-left-cup {
+      transform: translate(-18px, -10px) rotate(-6deg);
+    }
+    .envelope-wrapper.flap-open .hand-right-cup {
+      transform: translate(18px, -10px) rotate(6deg);
+    }
+
+    /* 拆信動作二：雙手向內靠攏並向上托起抽出的聖誕卡 */
+    .envelope-wrapper.card-rising .cupping-hands-layer {
+      transform: translate(-50%, -24%);
+    }
+    .envelope-wrapper.card-rising .hand-left-cup {
+      transform: translate(6px, -24px) rotate(3deg);
+    }
+    .envelope-wrapper.card-rising .hand-right-cup {
+      transform: translate(-6px, -24px) rotate(-3deg);
+    }
+
+    /* 拆信動作三：信封與雙手隨全幅卡片展開柔和退場 */
+    .envelope-wrapper.env-dismiss .cupping-hands-layer {
+      transform: translate(-50%, 35%);
+      opacity: 0;
+    }
+
     /* 信封前口袋（左右下摺頁 SVG） */
     .envelope-front-pocket {
       position: absolute;
@@ -597,15 +655,15 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-xl font-bold tracking-wide leading-tight text-[#4A3525]">暖心手繪聖誕卡</h1>
-          <p class="hidden sm:block text-xs text-[#7A5C43]">親手貼上祝福・封裝專屬火漆信封</p>
+          <h1 class="text-base sm:text-xl font-bold tracking-wide leading-tight text-[#4A3525]">聖誕卡</h1>
+          <p class="hidden sm:block text-xs text-[#7A5C43]">貼上祝福・專屬信封</p>
         </div>
       </div>
 
       <!-- 頂部操作按鈕群 -->
       <div class="flex items-center gap-2 sm:gap-3">
         <!-- 八音盒喇叭按鈕 -->
-        <button id="btnMusicEditor" type="button" class="hand-btn bg-[#FFF9EC] px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm" title="切換音樂">
+        <button id="btnMusicEditor" type="button" class="hand-btn bg-[#FFF9EC] px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm" title="切換八音盒音樂">
           <span id="musicIconEditor" class="inline-flex items-center">
             <!-- 手繪喇叭 SVG -->
             <svg viewBox="0 0 28 28" class="w-5 h-5">
@@ -613,7 +671,7 @@
               <path id="musicWavesEditor" d="M19 10 Q22 14 19 18 M22 7 Q26 14 22 21" fill="none" stroke="#4A3525" stroke-width="2" stroke-linecap="round" class="opacity-30"/>
             </svg>
           </span>
-          <span id="musicLabelEditor" class="hidden md:inline">音樂: 關</span>
+          <span id="musicLabelEditor" class="hidden md:inline">音: 關</span>
         </button>
 
         <!-- 預覽拆信效果 -->
@@ -903,7 +961,7 @@
           <path d="M5 11 L10 11 L16 6 L16 22 L10 17 L5 17 Z" fill="#E8A838" stroke="#4A3525" stroke-width="2" stroke-linejoin="round"/>
           <path id="musicWavesViewer" d="M19 10 Q22 14 19 18 M22 7 Q26 14 22 21" fill="none" stroke="#4A3525" stroke-width="2" stroke-linecap="round" class="opacity-30"/>
         </svg>
-        <span id="musicLabelViewer">音樂盒</span>
+        <span id="musicLabelViewer">音</span>
       </button>
     </div>
 
@@ -934,6 +992,43 @@
                 <path d="M400,0 L190,150 L400,280 Z" fill="var(--env-pocket-right)" stroke="#4A3525" stroke-width="3" stroke-linejoin="round"/>
                 <!-- 底部主口袋摺頁 -->
                 <path d="M0,280 L182,138 Q200,124 218,138 L400,280 Z" fill="var(--env-pocket-bottom)" stroke="#4A3525" stroke-width="3" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- 3.5 雙手從下方向上托捧信封與抽卡的手繪插畫層 -->
+            <div class="cupping-hands-layer" aria-hidden="true">
+              <svg viewBox="0 0 500 320" class="w-full h-full">
+                <!-- 左手（掌心向上托捧、手指微張與指關節手繪線條） -->
+                <g class="hand-left-cup">
+                  <!-- 手臂與手腕向下延伸 -->
+                  <path d="M126 320 L142 206 C158 196, 198 194, 244 198 L244 320 Z" fill="#F8BC8C" stroke="#4A3525" stroke-width="3.2" stroke-linejoin="round"/>
+                  <!-- 手臂側邊暖色陰影 -->
+                  <path d="M198 196 C218 196, 234 197, 244 198 L244 320 L192 320 C198 275, 202 232, 198 196 Z" fill="#E89E6B" opacity="0.65"/>
+                  <!-- 向上伸展的四指 -->
+                  <path d="M132 184 L132 104 C132 95, 146 95, 146 104 L146 168 M146 168 L146 92 C146 83, 161 83, 161 92 L161 168 M161 168 L161 96 C161 87, 175 87, 175 96 L175 168 M175 168 L175 106 C175 97, 189 97, 189 106 L189 174" fill="#F8BC8C" stroke="#4A3525" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- 向上彎曲托住信封側底的大拇指 -->
+                  <path d="M132 184 C106 182, 86 166, 82 146 C80 136, 92 132, 97 141 C102 151, 114 158, 134 160" fill="#F8BC8C" stroke="#4A3525" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- 掌心托捧弧線與指節細節 -->
+                  <path d="M134 176 C162 170, 206 174, 244 198 C212 214, 164 214, 132 198 Z" fill="#F3AC79" stroke="#4A3525" stroke-width="2.8" stroke-linejoin="round"/>
+                  <path d="M150 189 Q182 183 216 194" fill="none" stroke="#8C583A" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+                  <path d="M136 122 H142 M150 112 H157 M165 116 H171 M179 124 H185" fill="none" stroke="#8C583A" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                </g>
+
+                <!-- 右手（與左手對稱向上托捧，點擊後會撥開火漆並向上抽出卡片） -->
+                <g class="hand-right-cup">
+                  <!-- 手臂與手腕向下延伸 -->
+                  <path d="M374 320 L358 206 C342 196, 302 194, 256 198 L256 320 Z" fill="#F8BC8C" stroke="#4A3525" stroke-width="3.2" stroke-linejoin="round"/>
+                  <!-- 手臂側邊暖色陰影 -->
+                  <path d="M302 196 C282 196, 266 197, 256 198 L256 320 L308 320 C302 275, 298 232, 302 196 Z" fill="#E89E6B" opacity="0.65"/>
+                  <!-- 向上伸展的四指 -->
+                  <path d="M368 184 L368 104 C368 95, 354 95, 354 104 L354 168 M354 168 L354 92 C354 83, 339 83, 339 92 L339 168 M339 168 L339 96 C339 87, 325 87, 325 96 L325 168 M325 168 L325 106 C325 97, 311 97, 311 106 L311 174" fill="#F8BC8C" stroke="#4A3525" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- 向上彎曲托住信封側底的大拇指 -->
+                  <path d="M368 184 C394 182, 414 166, 418 146 C420 136, 408 132, 403 141 C398 151, 386 158, 366 160" fill="#F8BC8C" stroke="#4A3525" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- 掌心托捧弧線與指節細節 -->
+                  <path d="M366 176 C338 170, 294 174, 256 198 C288 214, 336 214, 368 198 Z" fill="#F3AC79" stroke="#4A3525" stroke-width="2.8" stroke-linejoin="round"/>
+                  <path d="M350 189 Q318 183 284 194" fill="none" stroke="#8C583A" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+                  <path d="M358 122 H364 M343 112 H350 M329 116 H335 M315 124 H321" fill="none" stroke="#8C583A" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                </g>
               </svg>
             </div>
 
@@ -1449,37 +1544,39 @@
        * 3. UTF-8 安全 Base64 序列化與網址 Hash 解析（無後端一鍵分享核心）
        * ========================================================================= */
       function serializeStateToHash(state) {
-        // 壓縮鍵名使分享網址更精簡優雅
+        const round2 = (n) => Math.round(Number(n) * 100) / 100;
+
+        // 壓縮鍵名並保留高精確度座標與字級，確保跨裝置與重新分享 100% 還原
         const compact = {
-          v: 1,
-          t: state.to,
+          v: 2,
+          t: String(state.to ?? ''),
           e: state.env,
           b: state.bg,
           f: state.fx,
           m: state.song,
           ti: [
-            state.title.text,
-            Math.round(state.title.x * 10) / 10,
-            Math.round(state.title.y * 10) / 10,
-            Math.round(state.title.size * 10) / 10,
+            String(state.title.text ?? ''),
+            round2(state.title.x),
+            round2(state.title.y),
+            round2(state.title.size),
             state.title.font,
             state.title.color
           ],
           bo: [
-            state.body.text,
-            Math.round(state.body.x * 10) / 10,
-            Math.round(state.body.y * 10) / 10,
-            Math.round(state.body.size * 10) / 10,
+            String(state.body.text ?? ''),
+            round2(state.body.x),
+            round2(state.body.y),
+            round2(state.body.size),
             state.body.font,
             state.body.color,
-            state.body.align
+            state.body.align || 'center'
           ],
           s: state.stickers.map(st => [
             st.type,
-            Math.round(st.x * 10) / 10,
-            Math.round(st.y * 10) / 10,
-            Math.round(st.scale * 100) / 100,
-            Math.round(st.rot)
+            round2(st.x),
+            round2(st.y),
+            round2(st.scale),
+            round2(st.rot)
           ])
         };
 
@@ -1495,8 +1592,12 @@
 
       function parseStateFromHash(hashStr) {
         try {
-          if (!hashStr || !hashStr.startsWith('#card=')) return null;
-          let b64 = hashStr.slice(6).trim();
+          if (!hashStr) return null;
+          // 支援 #card=... 與可能被剪貼簿/轉址附加查詢參數的情況
+          const cardMatch = hashStr.match(/#card=([^&?#]+)/);
+          if (!cardMatch || !cardMatch[1]) return null;
+
+          let b64 = decodeURIComponent(cardMatch[1]).trim();
           if (!b64) return null;
           b64 = b64.replace(/-/g, '+').replace(/_/g, '/');
           while (b64.length % 4 !== 0) b64 += '=';
@@ -1512,41 +1613,51 @@
 
           const def = createDefaultCardState();
           return {
-            to: typeof c.t === 'string' ? c.t.slice(0, 32) : def.to,
+            to: typeof c.t === 'string' ? c.t.slice(0, 40) : def.to,
             env: ['kraft', 'berry', 'forest', 'cream'].includes(c.e) ? c.e : def.env,
             bg: ['cream', 'berry', 'night', 'forest'].includes(c.b) ? c.b : def.bg,
             fx: ['snow', 'stars', 'gold', 'none'].includes(c.f) ? c.f : def.fx,
             song: ['wewish', 'jingle'].includes(c.m) ? c.m : def.song,
             title: Array.isArray(c.ti) ? {
               text: String(c.ti[0] ?? ''),
-              x: clampNum(c.ti[1], 5, 95, 50),
-              y: clampNum(c.ti[2], 5, 95, 17),
-              size: clampNum(c.ti[3], 3.5, 15, 8.2),
+              x: clampNum(c.ti[1], 0, 100, 50),
+              y: clampNum(c.ti[2], 0, 100, 17),
+              size: clampNum(c.ti[3], 2.5, 20, 8.2),
               font: ['wenkai', 'maru', 'caveat'].includes(c.ti[4]) ? c.ti[4] : 'caveat',
               color: String(c.ti[5] || '#C83E3B')
             } : def.title,
             body: Array.isArray(c.bo) ? {
               text: String(c.bo[0] ?? ''),
-              x: clampNum(c.bo[1], 5, 95, 50),
-              y: clampNum(c.bo[2], 5, 95, 41),
-              size: clampNum(c.bo[3], 2.8, 10, 4.5),
+              x: clampNum(c.bo[1], 0, 100, 50),
+              y: clampNum(c.bo[2], 0, 100, 41),
+              size: clampNum(c.bo[3], 2.0, 14, 4.5),
               font: ['wenkai', 'maru', 'caveat'].includes(c.bo[4]) ? c.bo[4] : 'wenkai',
               color: String(c.bo[5] || '#4A3525'),
               align: ['left', 'center', 'right'].includes(c.bo[6]) ? c.bo[6] : 'center'
             } : def.body,
-            stickers: Array.isArray(c.s) ? c.s.slice(0, 50).map((arr, idx) => ({
+            stickers: Array.isArray(c.s) ? c.s.slice(0, 80).map((arr, idx) => ({
               uid: 'hs_' + idx + '_' + (++uidCounter),
               type: STICKER_MAP[arr[0]] ? arr[0] : 'star',
-              x: clampNum(arr[1], 2, 98, 50),
-              y: clampNum(arr[2], 2, 98, 50),
-              scale: clampNum(arr[3], 0.35, 2.8, 1),
-              rot: clampNum(arr[4], -360, 360, 0)
+              x: clampNum(arr[1], 0, 100, 50),
+              y: clampNum(arr[2], 0, 100, 50),
+              scale: clampNum(arr[3], 0.2, 4.0, 1),
+              rot: clampNum(arr[4], -720, 720, 0)
             })) : def.stickers
           };
         } catch (err) {
           console.warn('解析分享卡片網址失敗，將載入預設範本:', err);
           return null;
         }
+      }
+
+      function flushFormInputsToState() {
+        const recInput = document.getElementById('inputRecipient');
+        const titleInput = document.getElementById('inputCardTitle');
+        const bodyInput = document.getElementById('inputCardBody');
+
+        if (recInput) cardState.to = recInput.value;
+        if (titleInput) cardState.title.text = titleInput.value;
+        if (bodyInput) cardState.body.text = bodyInput.value;
       }
 
       function clampNum(val, min, max, fallback) {
@@ -1711,7 +1822,7 @@
         const wavesVw = document.getElementById('musicWavesViewer');
         const btnVw = document.getElementById('btnMusicViewer');
 
-        if (labelEd) labelEd.textContent = playing ? '音樂: 開' : '音樂: 關';
+        if (labelEd) labelEd.textContent = playing ? '音: 開' : '音: 關';
         if (wavesEd) wavesEd.classList.toggle('opacity-30', !playing);
         if (iconEd) iconEd.classList.toggle('music-playing-icon', playing);
         if (wavesVw) wavesVw.classList.toggle('opacity-30', !playing);
@@ -2526,6 +2637,10 @@
 
         const miniTitle = document.getElementById('envMiniCardTitle');
         miniTitle.textContent = (cardState.title.text || '').trim() || 'Merry Christmas!';
+
+        // 同步渲染完整檢視卡片內容並預先校準比例，避免抽卡展開時跳動
+        renderCardContent(viewerCardCanvas, viewerItemsLayer, false);
+        fitCardToStage(viewerCardCanvas, unboxedCardStage);
       }
 
       function resetEnvelopeStage() {
@@ -2549,6 +2664,7 @@
       }
 
       function enterEnvelopeViewerMode(fromEditor) {
+        flushFormInputsToState();
         isPreviewFromEditor = Boolean(fromEditor);
         selectItem(null);
         editorFx.stop();
@@ -2708,7 +2824,10 @@
       }
 
       function openShareModal(autoStartGif) {
+        flushFormInputsToState();
+        renderCardContent(editorCardCanvas, editorItemsLayer, true);
         selectItem(null);
+
         const encoded = serializeStateToHash(cardState);
         const hashPart = '#card=' + encoded;
 
@@ -3759,7 +3878,8 @@
       function bootApplication() {
         initStickerGallery();
 
-        const sharedState = parseStateFromHash(window.location.hash);
+        const fullHash = window.location.hash || (window.location.href.includes('#') ? '#' + window.location.href.split('#').slice(1).join('#') : '');
+        const sharedState = parseStateFromHash(fullHash);
         if (sharedState) {
           // 偵測到親友分享連結，直接進入立體火漆信封待拆模式
           cardState = sharedState;
@@ -3777,6 +3897,10 @@
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(function () {
             updateAllCanvasSizes();
+            if (!viewerApp.classList.contains('hidden')) {
+              renderCardContent(viewerCardCanvas, viewerItemsLayer, false);
+              fitCardToStage(viewerCardCanvas, unboxedCardStage);
+            }
           }).catch(function () {});
         }
       }
